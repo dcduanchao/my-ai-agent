@@ -178,3 +178,126 @@ StreamingChatModel 的 stream(String) 和 stream(Message...) 将输入包装为 
 源码入口：[Generic Model API](https://docs.spring.io/spring-ai/reference/api/generic-model.html)、[v2.1.0 model 包](https://github.com/spring-projects/spring-ai/tree/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/model)、[Prompt](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/Prompt.java)、[ChatResponse](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatResponse.java)、[Generation](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/model/Generation.java)。
 
 下一小节：Message / MessagePart / ChatOptions，再进入 ChatClient。
+
+
+## 8. 进阶源码：MessagePart、ToolCall 与 ChatOptions（Spring AI 2.1.0）
+
+### 8.1 消息角色与内容
+
+Message extends Content，仅额外声明 getMessageType()；getParts() 定义在 AbstractMessage，不在 Message 接口。MessageType 有 SYSTEM、USER、ASSISTANT、TOOL 四种角色。ToolCall 是 AssistantMessage 内容，不是第五种角色。
+
+AbstractMessage 保存 messageType、metadata 和有序 List<MessagePart>。构造器 List.copyOf(parts)，metadata 则复制为 HashMap 并加入 messageType；getMetadata() 返回内部 Map，不能认为整个消息深度不可变。SYSTEM/USER 要求 parts 非空（不等于文本非空）。textContent 自 2.1.0 起废弃；getText() 是 TextPart 拼接后的兼容视图：parts 空时 null，非空但无 TextPart 时空字符串。SystemMessage 的公开 Builder 仍以 text/resource 为主；UserMessage 和 AssistantMessage 支持显式 part/parts。
+
+```mermaid
+classDiagram
+    Content <|-- Message
+    Message <|.. AbstractMessage
+    AbstractMessage <|-- SystemMessage
+    AbstractMessage <|-- UserMessage
+    AbstractMessage <|-- AssistantMessage
+    AbstractMessage <|-- ToolResponseMessage
+    AbstractMessage --> MessagePart : ordered list
+    MessagePart <|.. TextPart
+    MessagePart <|.. ReasoningPart
+    MessagePart <|.. ToolCallPart
+    MessagePart <|.. ToolResultPart
+    MessagePart <|.. MediaPart
+    MessagePart <|.. UnknownPart
+```
+
+### 8.2 MessagePart 设计
+
+位于 org.springframework.ai.chat.messages.part。sealed interface 明确 permits 上述六种 record 实现；定义 payload()、attributes()、withAttributes(...)。Jackson 使用 type 区分子类型，未知类型回退 UnknownPart。OpaquePayload(provider, kind, data) 保存厂商专有数据；ReasoningPart.replayableTo(provider) 在 payload 不为空时只允许匹配厂商。保留推理片段不意味着可获取隐藏推理，也不应默认向前端或日志暴露。
+
+| Part | 主要内容 |
+|---|---|
+| TextPart | text |
+| ReasoningPart | 可空 text / summary |
+| ToolCallPart | AssistantMessage.ToolCall |
+| ToolResultPart | id、name、List<MessagePart> content、isError |
+| MediaPart | Media |
+| UnknownPart | provider、kind、rawJson |
+
+```markdown
+| Part | 主要内容 |
+|---|---|
+| TextPart | text |
+| ReasoningPart | 可空 text / summary |
+| ToolCallPart | AssistantMessage.ToolCall |
+| ToolResultPart | id、name、List<MessagePart> content、isError |
+| MediaPart | Media |
+| UnknownPart | provider、kind、rawJson |
+```
+
+ToolResultPart.toToolResponse() 只拼接其顶层 TextPart，丢失非文本内容、isError 和其他附加信息；旧 ToolResponse 投影不等于完整结构。ToolResponseMessage.getText() 不会递归读取 ToolResultPart.content。持久化、跨厂商转换与裁剪时应保留原始 parts，按实际适配器支持能力回放。
+
+### 8.3 ToolCall 与流式完成状态
+
+AssistantMessage.ToolCall 是 record(String id, String type, String name, String arguments)。arguments 是字符串，通常是 JSON 参数，而非已校验的 Java 对象。ToolCallPart 包装 ToolCall；ToolResponseMessage.ToolResponse 是 record(String id, String name, String responseData)，可通过 ToolResultPart.of 转换。
+
+StreamingParts.partial(part,index) 添加 partIndex 和 partial=true 属性；complete(part,index) 移除 partial 标记并保留索引；strip 清除两种流式属性。AssistantMessage.getToolCalls() 和 hasToolCalls() 仅筛选未标记 partial 的 ToolCallPart。完成标记并不负责拼接 JSON、校验参数或授权执行，不能直接把 partial 转成 complete 就执行。
+
+```java
+var call = new AssistantMessage.ToolCall(
+        "call_01", "function", "getJvmMetrics", "{\"service\":\"order-service\"}");
+var assistant = AssistantMessage.builder()
+        .part(ToolCallPart.of(call))
+        .build();
+var tool = ToolResponseMessage.builder()
+        .result(new ToolResultPart(call.id(), call.name(),
+                List.of(TextPart.of("{\"cpu\":0.82}")), false, null, Map.of()))
+        .build();
+```
+
+示例中的指标为模拟数据。工具调用请求不是执行成功证明；应用负责白名单、参数校验、权限和结果校验。
+
+### 8.4 Agent 上下文的真实演进
+
+```mermaid
+sequenceDiagram
+    participant A as Agent Runtime
+    participant M as ChatModel
+    participant T as ToolCallingManager
+    A->>M: Prompt [System, User]
+    M-->>A: AssistantMessage [ToolCallPart]
+    A->>T: executeToolCalls(prompt, response)
+    T-->>A: ToolExecutionResult (conversationHistory)
+    A->>M: Prompt [System, User, Assistant, Tool]
+    M-->>A: AssistantMessage (answer or next tool call)
+```
+
+DefaultToolCallingManager.doExecuteToolCalls 选取首个包含完整工具调用的 Generation，读取 prompt options 中的 tool context，执行工具批次，并构建历史。buildConversationHistoryAfterToolExecution 新建 ArrayList，依次追加 assistantMessage 与 toolResponseMessage；恢复场景若尾部已有相同工具调用的 AssistantMessage，会先去掉该尾项以避免重复。执行前检查人工确认；默认解析回退关闭，默认单工具 40 次、总计 150 次限制（可配置，不等于整个 Agent 的预算）。ToolExecutionResult 还包含 returnDirect，运行时不能无条件再次调用模型。业务层仍需校验身份、授权、循环上限、超时和 Token 预算。
+
+工具响应应与原请求 id 对应；不能仅保存用户和助手文本、丢失工具请求或结果。ToolResultPart 支持富内容，但已查阅的 DefaultToolCallingManager 当前仍使用旧 ToolResponse 列表构造部分执行结果，不要假设它自动保留所有富内容。
+
+### 8.5 ChatOptions 与工具上下文
+
+ChatOptions extends ModelOptions，定义 model、frequencyPenalty、maxTokens、presencePenalty、stopSequences、temperature、topK、topP 的可空 getter，以及 builder()/mutate()。DefaultChatOptions 用 final 字段，stopSequences 防御性复制。DefaultChatOptionsBuilder.combineWith 对兼容 Builder 的非空标量采用后者覆盖；stopSequences 是拼接而非覆盖。null 在该合并方法中通常表示不覆盖，而不是清除。
+
+ToolCallingChatOptions extends ChatOptions，新增 getToolCallbacks() 与 getToolContext()。DefaultToolCallingChatOptions.Builder.combineWith 拼接 callbacks、合并 context（同 key 后者覆盖）；静态 mergeToolCallbacks 则在运行时列表非空时直接选运行时列表，否则用默认列表；两个合并入口的语义不同。validateToolCallbacks 可检查重名。
+
+OpenAiChatOptions implements ToolCallingChatOptions, StructuredOutputChatOptions，并非继承 DefaultChatOptions；还包含 reasoningEffort、toolChoice、parallelToolCalls、maxCompletionTokens 等厂商参数。源码默认 model 是 GPT_5_MINI 对应字符串，但本仓库 profile 显式配置模型，不能混淆。直接 ChatModel 请求应沿用已配置的厂商 options，例如 chatModel.getOptions().mutate().temperature(0.2).build()；模型必须支持该参数。不要把 ToolContext 当成要发给 LLM 的提示词，工具使用的租户/权限信息必须由服务端可信身份生成，不能信任模型 arguments 中的租户标识。
+
+### 8.6 无模型调用测试
+
+本节新增 MessageStructureTest，覆盖 parts 顺序、文本投影、partial 工具调用过滤、工具结果 id、options 合并。执行：
+
+```bash
+./mvnw -pl spring-ai -Dtest=MessageStructureTest test
+```
+
+新增测试未实际执行，需本地验证。无 POM、模型配置或业务接口改动。
+
+### 8.7 对应版本源码
+
+- [AbstractMessage](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/AbstractMessage.java)
+- [AssistantMessage](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/AssistantMessage.java)
+- [ToolResponseMessage](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/ToolResponseMessage.java)
+- [MessagePart 包](https://github.com/spring-projects/spring-ai/tree/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/part)
+- [ChatOptions](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java)
+- [DefaultChatOptionsBuilder](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java)
+- [ToolCallingChatOptions](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/model/tool/ToolCallingChatOptions.java)
+- [DefaultToolCallingManager](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/model/tool/DefaultToolCallingManager.java)
+- [OpenAiChatOptions](https://github.com/spring-projects/spring-ai/blob/v2.1.0/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java)
+
+下一章：ChatClient 与 PromptTemplate。

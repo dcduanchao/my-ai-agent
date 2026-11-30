@@ -11,6 +11,8 @@
 - [x] Spring AI 整体架构理论笔记（[章节](spring-ai/02-spring-ai-architecture.md)）
 - [x] Spring AI 自动装配源码笔记与 ChatModel 示例代码（[章节](spring-ai/03-chat-model.md)）
 - [ ] ChatModel 单元测试、编译及真实模型验证
+- [x] MessagePart、ToolCall、ChatOptions 源码笔记及测试示例
+- [ ] MessageStructureTest 本地运行验证
 - [ ] ChatClient 与结构化输出
 - [ ] Advisor
 - [ ] Tool Calling
