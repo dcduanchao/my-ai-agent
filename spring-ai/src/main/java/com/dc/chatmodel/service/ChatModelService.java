@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -48,6 +49,10 @@ public class ChatModelService {
     }
 
     private Prompt prompt(String message) {
+//        ChatOptions options = chatModel.getOptions()
+//                .mutate()
+//                .temperature(0.2)
+//                .build();
         return new Prompt(List.of(
                 new SystemMessage("你是一名 Java 技术专家，请用中文回答。200字以内"),
                 new UserMessage(message)));
