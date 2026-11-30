@@ -47,7 +47,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- 模型 Starter 在 ChatModel 章节按需引入，初始化无需 API Key -->
+        <!-- Spring AI OpenAI：由 BOM 管理版本 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
 
         <!-- 监控 -->
         <dependency>

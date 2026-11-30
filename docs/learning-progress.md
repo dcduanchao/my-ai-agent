@@ -7,7 +7,8 @@
 - [ ] Maven clean verify
 - [ ] 启动及 health 接口验证
 - [x] Spring AI 整体架构理论笔记（[章节](02-spring-ai-architecture.md)）
-- [ ] Spring AI 自动装配与 ChatModel 实战
+- [x] Spring AI 自动装配源码笔记与 ChatModel 示例代码（[章节](03-chat-model.md)）
+- [ ] ChatModel 单元测试、编译及真实模型验证
 - [ ] ChatClient 与结构化输出
 - [ ] Advisor
 - [ ] Tool Calling
@@ -19,4 +20,4 @@
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证初始化工程，进入自动装配与 ChatModel 实战。理论笔记已整理，不代表实战或源码验证已完成。只有实际测试通过才勾选验证项。
+当前下一步：本地验证 ChatModel 示例，然后学习 ChatClient。只有实际测试通过才勾选验证项。

@@ -9,7 +9,7 @@ Java AI Agent 系统化学习、源码分析与工程化实践仓库。先深入
 - Spring MVC / Actuator
 - 基础包：com.dc；默认端口：9090
 
-当前只建立学习基线，模型 Starter 按章节引入，无需配置 API Key 即可尝试启动基础工程。实际版本以 pom.xml 为准。
+已引入 OpenAI Starter，默认关闭模型；真实模型通过 openai profile 启用，详见 ChatModel 章节。实际版本以 pom.xml 为准。
 
 ## 启动与测试
 
@@ -30,7 +30,8 @@ Windows 使用 mvnw.cmd 替代 ./mvnw。上述命令需要本地 JDK 21 和 Mave
 - [框架对比](docs/framework-comparison.md)
 - [项目初始化](docs/01-project-init.md)
 - [Spring AI 整体架构与核心原理](docs/02-spring-ai-architecture.md)
+- [自动装配与 ChatModel 实战](docs/03-chat-model.md)
 - [Spring Boot 新版项目区别](docs/新版项目区别.md)
 - [AI 编程助手规范](AGENTS.md)
 
-当前已整理 Spring AI 架构理论笔记；下一节：自动装配与 ChatModel 实战。不要提前添加所有框架依赖。
+当前已添加 ChatModel 实战及源码笔记，待本地编译与真实模型验证；下一节：ChatClient。不要提前添加所有框架依赖。
