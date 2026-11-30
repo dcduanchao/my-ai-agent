@@ -6,7 +6,8 @@
 - [ ] 本地 JDK 21 与 Maven Wrapper 验证
 - [ ] Maven clean verify
 - [ ] 启动及 health 接口验证
-- [ ] Spring AI 架构与 ChatModel
+- [x] Spring AI 整体架构理论笔记（[章节](02-spring-ai-architecture.md)）
+- [ ] Spring AI 自动装配与 ChatModel 实战
 - [ ] ChatClient 与结构化输出
 - [ ] Advisor
 - [ ] Tool Calling
@@ -18,4 +19,4 @@
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证初始化工程，再开始第一章。只有实际测试通过才勾选验证项。
+当前下一步：验证初始化工程，进入自动装配与 ChatModel 实战。理论笔记已整理，不代表实战或源码验证已完成。只有实际测试通过才勾选验证项。

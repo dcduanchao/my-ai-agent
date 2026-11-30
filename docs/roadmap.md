@@ -4,7 +4,7 @@
 
 ## 第一阶段：Spring AI
 
-1. Spring AI 整体架构、自动装配、LLM 消息与 Token。
+1. [Spring AI 整体架构](02-spring-ai-architecture.md)、自动装配、LLM 消息与 Token。
 2. ChatModel：模型配置、Prompt、Options、ChatResponse、同步及流式调用。
 3. ChatClient：Builder、模板、多模型、结构化输出、SSE。
 4. Advisor：责任链、顺序、自定义 Advisor、源码。

@@ -29,7 +29,8 @@ Windows 使用 mvnw.cmd 替代 ./mvnw。上述命令需要本地 JDK 21 和 Mave
 - [学习进度](docs/learning-progress.md)
 - [框架对比](docs/framework-comparison.md)
 - [项目初始化](docs/01-project-init.md)
+- [Spring AI 整体架构与核心原理](docs/02-spring-ai-architecture.md)
 - [Spring Boot 新版项目区别](docs/新版项目区别.md)
 - [AI 编程助手规范](AGENTS.md)
 
-下一章：Spring AI 整体架构与 ChatModel。不要提前添加所有框架依赖。
+当前已整理 Spring AI 架构理论笔记；下一节：自动装配与 ChatModel 实战。不要提前添加所有框架依赖。
