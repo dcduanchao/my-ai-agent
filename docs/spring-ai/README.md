@@ -5,7 +5,7 @@
 - [x] [01-project-init](01-project-init.md)
 - [x] [02-spring-ai-architecture](02-spring-ai-architecture.md)
 - [x] [03-chat-model](03-chat-model.md)
-- [ ] [04-chat-client](04-chat-client.md)
+- [x] [04-chat-client](04-chat-client.md)
 - [ ] [05-advisor](05-advisor.md)
 - [ ] [06-tool-calling](06-tool-calling.md)
 - [ ] [07-memory-context](07-memory-context.md)

@@ -13,7 +13,8 @@
 - [ ] ChatModel 单元测试、编译及真实模型验证
 - [x] MessagePart、ToolCall、ChatOptions 源码笔记及测试示例
 - [ ] MessageStructureTest 本地运行验证
-- [ ] ChatClient 与结构化输出
+- [x] ChatClient 与结构化输出源码笔记及实战代码（[章节](spring-ai/04-chat-client.md)）
+- [ ] ChatClientTest 本地执行及真实模型验证
 - [ ] Advisor
 - [ ] Tool Calling
 - [ ] Memory / Context Engineering
@@ -24,4 +25,4 @@
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证多模块构建与 ChatModel 示例，然后填写 [ChatClient](spring-ai/04-chat-client.md)。预建文档不计为完成。只有实际测试通过才勾选验证项。
+当前下一步：本地验证 ChatModel 与 ChatClient 示例，继续 [Advisor](spring-ai/05-advisor.md)。只有实际测试通过才勾选验证项。

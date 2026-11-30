@@ -23,4 +23,4 @@
 - 文档采用中文 Markdown，图优先 Mermaid，表格保留可复制源码；每个模块的章节放 docs/<模块名>/，代码和文档路径一一对应。
 
 ## 当前任务
-下一章 ChatClient：在 spring-ai 中编写代码，更新 docs/spring-ai/04-chat-client.md；从根目录用 ./mvnw -pl spring-ai -am verify 测试。
+下一章 Advisor：在 spring-ai 中编写代码，更新 docs/spring-ai/05-advisor.md；从根目录用 ./mvnw -pl spring-ai -am verify 测试。

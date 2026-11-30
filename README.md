@@ -38,4 +38,4 @@ Windows 使用 mvnw.cmd。真实模型需 OPENAI_API_KEY，并执行 `./mvnw -pl
 - [框架对比](docs/framework-comparison.md)
 - [AI 助手规范](AGENTS.md)
 
-下一章：[ChatClient](docs/spring-ai/04-chat-client.md)。多模块迁移及已有 ChatModel 测试待本地验证。
+下一章：[Advisor](docs/spring-ai/05-advisor.md)。ChatModel 与 ChatClient 编译及测试待本地验证。
