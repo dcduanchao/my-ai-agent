@@ -3,11 +3,13 @@
 - [x] 创建 GitHub 仓库及 Spring Boot 基础工程
 - [x] 建立学习路线与项目规范
 - [x] 整理 Spring AI BOM，延后 Alibaba BOM
+- [x] Maven 多模块及对应章节文档目录预建
+- [ ] 多模块 Reactor 构建验证
 - [ ] 本地 JDK 21 与 Maven Wrapper 验证
 - [ ] Maven clean verify
 - [ ] 启动及 health 接口验证
-- [x] Spring AI 整体架构理论笔记（[章节](02-spring-ai-architecture.md)）
-- [x] Spring AI 自动装配源码笔记与 ChatModel 示例代码（[章节](03-chat-model.md)）
+- [x] Spring AI 整体架构理论笔记（[章节](spring-ai/02-spring-ai-architecture.md)）
+- [x] Spring AI 自动装配源码笔记与 ChatModel 示例代码（[章节](spring-ai/03-chat-model.md)）
 - [ ] ChatModel 单元测试、编译及真实模型验证
 - [ ] ChatClient 与结构化输出
 - [ ] Advisor
@@ -20,4 +22,4 @@
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：本地验证 ChatModel 示例，然后学习 ChatClient。只有实际测试通过才勾选验证项。
+当前下一步：验证多模块构建与 ChatModel 示例，然后填写 [ChatClient](spring-ai/04-chat-client.md)。预建文档不计为完成。只有实际测试通过才勾选验证项。

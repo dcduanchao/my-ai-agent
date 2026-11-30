@@ -1,0 +1,17 @@
+# Spring AI 学习目录
+
+代码模块：[spring-ai](../../spring-ai/README.md)。
+
+- [x] [01-project-init](01-project-init.md)
+- [x] [02-spring-ai-architecture](02-spring-ai-architecture.md)
+- [x] [03-chat-model](03-chat-model.md)
+- [ ] [04-chat-client](04-chat-client.md)
+- [ ] [05-advisor](05-advisor.md)
+- [ ] [06-tool-calling](06-tool-calling.md)
+- [ ] [07-memory-context](07-memory-context.md)
+- [ ] [08-embedding-vector-store-rag](08-embedding-vector-store-rag.md)
+- [ ] [09-mcp-skills](09-mcp-skills.md)
+- [ ] [10-agent-runtime](10-agent-runtime.md)
+- [ ] [11-agent-harness](11-agent-harness.md)
+- [ ] [12-agent-workflow](12-agent-workflow.md)
+- [Spring Boot 新版项目区别](新版项目区别.md)

@@ -4,7 +4,7 @@
 
 ## 1. Starter 与自动装配
 
-在 POM 引入 spring-ai-starter-model-openai，由现有 BOM 管理版本。执行 `./mvnw dependency:tree -Dincludes=org.springframework.ai` 检查实际依赖。
+在 POM 引入 spring-ai-starter-model-openai，由现有 BOM 管理版本。执行 `./mvnw -pl spring-ai dependency:tree -Dincludes=org.springframework.ai` 检查实际依赖。
 
 Spring Boot 从各 JAR 的 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports 发现候选配置。Spring AI v2.1.0 的 OpenAI 自动装配清单包含 Chat、Responses、Embedding 等配置。
 
@@ -29,12 +29,12 @@ v2.1.0 源码 OpenAiChatAutoConfiguration：
 
 ## 2. 配置变化
 
-1.x 常用 spring.ai.openai.chat.options.model；2.x 使用 spring.ai.openai.chat.model，不带 options。实际配置见 src/main/resources/application-openai.properties。默认 application.properties 禁用各模型种类，避免无密钥启动失败。
+1.x 常用 spring.ai.openai.chat.options.model；2.x 使用 spring.ai.openai.chat.model，不带 options。实际配置见 spring-ai/src/main/resources/application-openai.properties。默认 application.properties 禁用各模型种类，避免无密钥启动失败。
 
 ```bash
 export OPENAI_API_KEY='替换为实际密钥'
 export OPENAI_MODEL=gpt-4o-mini
-./mvnw spring-boot:run -Dspring-boot.run.profiles=openai
+./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai
 ```
 
 Windows PowerShell 使用 $env:OPENAI_API_KEY 和 mvnw.cmd。兼容服务可设置 OPENAI_BASE_URL，通常包含 /v1，具体取决于服务端；模型名称也应按服务修改。真实调用可能计费。不要提交密钥。
@@ -49,9 +49,9 @@ v2.1.0 OpenAiChatModel.buildRequestPrompt：Prompt 未提供 options 时使用�
 
 ## 4. 项目实战
 
-- [ChatModelService](../src/main/java/com/dc/chatmodel/service/ChatModelService.java)：构建 Prompt、同步文本、完整响应、流式文本。
-- [ChatModelController](../src/main/java/com/dc/chatmodel/controller/ChatModelController.java)：POST JSON、原始响应和 SSE。
-- [ChatModelServiceTest](../src/test/java/com/dc/chatmodel/service/ChatModelServiceTest.java)：Mockito 模拟模型，不访问真实 API。
+- [ChatModelService](../../spring-ai/src/main/java/com/dc/chatmodel/service/ChatModelService.java)：构建 Prompt、同步文本、完整响应、流式文本。
+- [ChatModelController](../../spring-ai/src/main/java/com/dc/chatmodel/controller/ChatModelController.java)：POST JSON、原始响应和 SSE。
+- [ChatModelServiceTest](../../spring-ai/src/test/java/com/dc/chatmodel/service/ChatModelServiceTest.java)：Mockito 模拟模型，不访问真实 API。
 
 ```bash
 curl http://localhost:9090/actuator/health
@@ -98,7 +98,7 @@ IDEA 断点：OpenAiChatAutoConfiguration.openAiChatModel、OpenAiChatModel.call
 
 ```bash
 ./mvnw clean verify
-./mvnw -Dtest=ChatModelServiceTest test
+./mvnw -pl spring-ai -Dtest=ChatModelServiceTest test
 ```
 
 默认测试不启用 openai profile，不请求模型；测试覆盖同步、流式空块和完整响应。当前执行环境有 JDK 21，但无 Maven 且无法解析 GitHub 网络域名，未能下载依赖或执行编译、启动、单测。代码已按公开源码编写，仍需本地验证。真实 API 测试由用户配置密钥后手动执行。

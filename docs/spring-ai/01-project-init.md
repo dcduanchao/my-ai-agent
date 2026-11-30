@@ -11,7 +11,7 @@
 ```bash
 ./mvnw -v
 ./mvnw clean verify
-./mvnw spring-boot:run
+./mvnw -pl spring-ai spring-boot:run
 curl http://localhost:9090/actuator/health
 ```
 
@@ -20,3 +20,5 @@ curl http://localhost:9090/actuator/health
 ## 下一章
 
 Spring AI 整体架构、自动装配、ChatModel 同步与流式调用、Prompt、ChatOptions、ChatResponse 与源码分析。
+
+> 本文记录原始初始化过程。当前已迁移为 Maven 多模块，实际代码及 POM 位于 spring-ai/，以[总架构](../architecture.md)为准。

@@ -1,37 +1,41 @@
 # My AI Agent
 
-Java AI Agent 系统化学习、源码分析与工程化实践仓库。先深入 Spring AI，再使用相同案例对比 Spring AI Alibaba，后续跟进其他 JVM Agent 框架。
+Java AI Agent 学习、源码分析及工程实践 Maven 多模块仓库。先深入 Spring AI，再对比 Alibaba，后续模块与文档已预建。
 
-## 当前环境
+## 模块导航
 
-- JDK 21 / Maven Wrapper
-- Spring Boot 4.2.0 / Spring AI BOM 2.1.0
-- Spring MVC / Actuator
-- 基础包：com.dc；默认端口：9090
+| Maven 模块 | 学习文档 | 状态 |
+|---|---|---|
+| [spring-ai](spring-ai/README.md) | [Spring AI](docs/spring-ai/README.md) | 当前学习 |
+| [spring-ai-alibaba](spring-ai-alibaba/README.md) | [Spring AI Alibaba](docs/spring-ai-alibaba/README.md) | 已预建，待接入 |
+| [agentscope-java](agentscope-java/README.md) | [AgentScope Java](docs/agentscope-java/README.md) | 已预建，待接入 |
+| [langchain4j](langchain4j/README.md) | [LangChain4j](docs/langchain4j/README.md) | 已预建，待接入 |
+| [langgraph4j](langgraph4j/README.md) | [LangGraph4j](docs/langgraph4j/README.md) | 已预建，待接入 |
+| [google-adk](google-adk/README.md) | [Google ADK Java](docs/google-adk/README.md) | 已预建，待接入 |
+| [embabel](embabel/README.md) | [Embabel](docs/embabel/README.md) | 已预建，待接入 |
+| [koog](koog/README.md) | [Koog (JVM)](docs/koog/README.md) | 已预建，待接入 |
+| [agent-engineering](agent-engineering/README.md) | [Agent 工程化 / Temporal](docs/agent-engineering/README.md) | 已预建，待接入 |
 
-已引入 OpenAI Starter，默认关闭模型；真实模型通过 openai profile 启用，详见 ChatModel 章节。实际版本以 pom.xml 为准。
+## 当前环境及启动
 
-## 启动与测试
+JDK 21，Spring AI 模块使用 Spring Boot 4.2.0、Spring AI 2.1.0、Spring MVC、Actuator、端口 9090。其他模块暂不引入框架依赖。
 
 ```bash
 ./mvnw -v
 ./mvnw clean verify
-./mvnw spring-boot:run
+./mvnw -pl spring-ai -am clean verify
+./mvnw -pl spring-ai spring-boot:run
 curl http://localhost:9090/actuator/health
 ```
 
-Windows 使用 mvnw.cmd 替代 ./mvnw。上述命令需要本地 JDK 21 和 Maven 仓库访问权限。
+Windows 使用 mvnw.cmd。真实模型需 OPENAI_API_KEY，并执行 `./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai`。
 
-## 学习入口
+## 总体文档
 
+- [架构](docs/architecture.md)
 - [学习路线](docs/roadmap.md)
-- [架构与目录约定](docs/architecture.md)
 - [学习进度](docs/learning-progress.md)
 - [框架对比](docs/framework-comparison.md)
-- [项目初始化](docs/01-project-init.md)
-- [Spring AI 整体架构与核心原理](docs/02-spring-ai-architecture.md)
-- [自动装配与 ChatModel 实战](docs/03-chat-model.md)
-- [Spring Boot 新版项目区别](docs/新版项目区别.md)
-- [AI 编程助手规范](AGENTS.md)
+- [AI 助手规范](AGENTS.md)
 
-当前已添加 ChatModel 实战及源码笔记，待本地编译与真实模型验证；下一节：ChatClient。不要提前添加所有框架依赖。
+下一章：[ChatClient](docs/spring-ai/04-chat-client.md)。多模块迁移及已有 ChatModel 测试待本地验证。
