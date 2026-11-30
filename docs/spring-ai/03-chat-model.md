@@ -104,3 +104,77 @@ IDEA 断点：OpenAiChatAutoConfiguration.openAiChatModel、OpenAiChatModel.call
 默认测试不启用 openai profile，不请求模型；测试覆盖同步、流式空块和完整响应。当前执行环境有 JDK 21，但无 Maven 且无法解析 GitHub 网络域名，未能下载依赖或执行编译、启动、单测。代码已按公开源码编写，仍需本地验证。真实 API 测试由用户配置密钥后手动执行。
 
 下一节：ChatClient、Prompt 模板、结构化输出与高级客户端调用链。
+
+
+## 7. 进阶源码：Generic Model API 与 Prompt / Response
+
+已读取 Spring AI v2.1.0 标签下 Model、StreamingModel、StreamingChatModel、ModelRequest、ModelOptions、ModelResponse、ModelResult、Prompt、ChatResponse、Generation 源码。以下代码为省略注释的接口签名或教学片段。
+
+### 7.1 泛型模型接口
+
+```java
+public interface Model<TReq extends ModelRequest<?>, TRes extends ModelResponse<?>> {
+    TRes call(TReq request);
+}
+public interface StreamingModel<TReq extends ModelRequest<?>, TResChunk extends ModelResponse<?>> {
+    Flux<TResChunk> stream(TReq request);
+}
+```
+
+ChatModel 绑定 Prompt 和 ChatResponse，并继承 StreamingChatModel；后者继承 StreamingModel<Prompt, ChatResponse>。同步与流式能力分离，体现接口隔离。泛型约束保证请求、响应类型安全；Model 本身不负责 HTTP、重试或工具循环。
+
+### 7.2 请求与响应契约
+
+```java
+public interface ModelRequest<T> {
+    T getInstructions();
+    @Nullable ModelOptions getOptions();
+}
+public interface ModelOptions {}
+public interface ModelResponse<T extends ModelResult<?>> {
+    @Nullable T getResult();
+    List<T> getResults();
+    ResponseMetadata getMetadata();
+}
+public interface ModelResult<T> {
+    T getOutput();
+    ResultMetadata getMetadata();
+}
+```
+
+ModelOptions 是标记接口；ModelRequest 的泛型代表实际输入，不是请求对象自身。ModelResponse 的泛型代表单个结果对象，不是文本；ModelResult 的泛型才表示结果输出类型。
+
+```mermaid
+classDiagram
+    ModelRequest <|.. Prompt
+    ModelResponse <|.. ChatResponse
+    ModelResult <|.. Generation
+    Prompt --> Message : List
+    Prompt --> ChatOptions : nullable
+    ChatResponse --> Generation : List
+    ChatResponse --> ChatResponseMetadata
+    Generation --> AssistantMessage
+    Generation --> ChatGenerationMetadata
+```
+
+### 7.3 Prompt 源码细节
+
+Prompt implements ModelRequest<List<Message>>，包含消息列表和可空 ChatOptions。构造器检查列表及元素非 null，但直接保存传入列表，并不进行防御性复制；final 不代表整个对象深度不可变。getInstructions() 返回该列表。getContents() 将消息文本拼接，不保留角色边界，不能替代完整消息列表。
+
+getSystemMessage() 查找第一个 SystemMessage；getUserMessage() 反向查找最后一个 UserMessage；找不到则返回对应空文本消息。getLastUserOrToolResponseMessage() 反向查找最近用户消息或工具响应。augmentSystemMessage(...) 替换首个系统消息，若不存在则在首位添加；返回新 Prompt。copy() 复制已支持的消息类型，保留 options 引用；不要假定任意自定义 Message 均可复制。
+
+### 7.4 ChatResponse 与 Generation
+
+ChatResponse implements ModelResponse<Generation>，包含 List<Generation> 和 ChatResponseMetadata。构造器用 List.copyOf 防御性复制列表；getResult() 返回首项或 null。getResults() 返回全部生成候选。Generation implements ModelResult<AssistantMessage>，getOutput() 返回模型消息，getMetadata() 返回该候选的 ChatGenerationMetadata。
+
+响应级元数据描述整次响应（如 usage），结果级元数据描述单个生成候选（如 finish reason）。hasToolCalls() 检查所有候选，不能用文本是否为空来决定 Agent 是否结束。
+
+### 7.5 流式文本与练习
+
+StreamingChatModel 的 stream(String) 和 stream(Message...) 将输入包装为 Prompt，并通过 Optional 链提取每块文本，缺少结果或文本时返回空字符串。完整 Flux<ChatResponse> 保留元数据及工具信息；纯文本 Flux<String> 会丢失这些结构。不要把 chunk 等同于 token。
+
+无外部模型练习：在 IDEA 或测试中构造 Prompt(List.of(new SystemMessage("Java 专家"), new UserMessage("JVM")))，观察 getInstructions()、getSystemMessage()、getUserMessage()、getOptions()；构造 new ChatResponse(List.of())，验证 getResult() 为 null、getResults() 为空、hasToolCalls() 为 false。注意本次仅文档整理，未执行测试。
+
+源码入口：[Generic Model API](https://docs.spring.io/spring-ai/reference/api/generic-model.html)、[v2.1.0 model 包](https://github.com/spring-projects/spring-ai/tree/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/model)、[Prompt](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/Prompt.java)、[ChatResponse](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatResponse.java)、[Generation](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-model/src/main/java/org/springframework/ai/chat/model/Generation.java)。
+
+下一小节：Message / MessagePart / ChatOptions，再进入 ChatClient。
