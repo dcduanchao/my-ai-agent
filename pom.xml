@@ -12,7 +12,7 @@
     <artifactId>my-ai-agent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>my-ai-agent</name>
-    <description>my-ai-agent</description>
+    <description>Java AI Agent learning and engineering practice</description>
     <url/>
     <licenses>
         <license/>
@@ -28,6 +28,7 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
     <dependencies>
         <dependency>
@@ -46,11 +47,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Spring AI OpenAI -->
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.ai</groupId>-->
-<!--            <artifactId>spring-ai-starter-model-openai</artifactId>-->
-<!--        </dependency>-->
+        <!-- 模型 Starter 在 ChatModel 章节按需引入，初始化无需 API Key -->
 
         <!-- 监控 -->
         <dependency>
@@ -64,23 +61,9 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.alibaba.cloud.ai</groupId>
-                <artifactId>spring-ai-alibaba-bom</artifactId>
-                <version>2.1.0.1</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>com.alibaba.cloud.ai</groupId>
-                <artifactId>spring-ai-alibaba-extensions-bom</artifactId>
-                <version>2.1.0.1</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
                 <groupId>org.springframework.ai</groupId>
                 <artifactId>spring-ai-bom</artifactId>
-                <version>2.1.0</version>
+                <version>${spring-ai.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
