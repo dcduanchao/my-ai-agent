@@ -35,7 +35,15 @@ Builder 使用 ObservationRegistry（无唯一值时 NOOP）、观察约定及�
 ChatClient.create(model) 委托 builder(model).build()；静态 builder 默认 ObservationRegistry.NOOP，不等同于容器注入的 Builder（后者有自动装配的扩展及观察配置）。
 
 DefaultChatClientBuilder 持有可变 defaultRequest（DefaultChatClientRequestSpec）；defaultSystem/defaultOptions/defaultTools 等方法委托它；build() 创建 DefaultChatClient(defaultRequest)，没有在这里复制 defaultRequest。因此 Builder 构建后不应继续修改或跨线程共享；需要派生客户端使用 client.mutate() 或 builder.clone()。
+```java
+ChatClient jvmClient = client.mutate()
+        .defaultSystem("你是一名 JVM 调优专家")
+        .build();
 
+ChatClient databaseClient = client.mutate()
+        .defaultSystem("你是一名数据库专家")
+        .build();
+```
 DefaultChatClient.prompt() 通过复制构造器生成新 RequestSpec，复制集合容器并 clone options customizer（不代表所有对象深度复制）。每个请求独立创建，不缓存可变 RequestSpec。prompt(String) 委托 prompt(new Prompt(content))，prompt(Prompt) 追加消息并合并已有 options customizer。
 
 ```java

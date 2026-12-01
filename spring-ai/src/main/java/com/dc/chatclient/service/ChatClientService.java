@@ -1,6 +1,7 @@
 package com.dc.chatclient.service;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -14,7 +15,8 @@ public class ChatClientService {
 
     public ChatClientService(ChatClient.Builder builder) {
         // Builder 只在初始化时使用，每次请求创建独立的 RequestSpec。
-        this.client = builder.defaultSystem("你是一名 Java 技术专家，请用中文回答。").build();
+        this.client = builder.defaultSystem("你是一名 Java 技术专家，请用中文回答。")
+                .defaultAdvisors(new SimpleLoggerAdvisor()).build();
     }
 
     public String chat(String message) {
