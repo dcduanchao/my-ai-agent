@@ -6,7 +6,7 @@
 - [x] [02-spring-ai-architecture](02-spring-ai-architecture.md)
 - [x] [03-chat-model](03-chat-model.md)
 - [x] [04-chat-client](04-chat-client.md)
-- [ ] [05-advisor](05-advisor.md)
+- [x] [05-advisor](05-advisor.md)
 - [ ] [06-tool-calling](06-tool-calling.md)
 - [ ] [07-memory-context](07-memory-context.md)
 - [ ] [08-embedding-vector-store-rag](08-embedding-vector-store-rag.md)
@@ -15,3 +15,5 @@
 - [ ] [11-agent-harness](11-agent-harness.md)
 - [ ] [12-agent-workflow](12-agent-workflow.md)
 - [Spring Boot 新版项目区别](新版项目区别.md)
+ 
+第五章代码及笔记已编写，Maven 验证待执行。
