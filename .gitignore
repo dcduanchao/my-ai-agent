@@ -48,4 +48,8 @@ logs/
 **/application-local.yaml
 **/application-local.properties
 
+output/
+output/**
+
+prompts/
 
