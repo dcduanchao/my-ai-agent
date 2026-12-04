@@ -250,4 +250,17 @@ PowerShell: `$env:RUN_OLLAMA_EMBEDDING_TEST='true'` 后执行 `.\mvnw.cmd -pl sp
 - [OllamaApi](https://github.com/spring-projects/spring-ai/blob/v2.1.0/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaApi.java)
 - [OllamaEmbeddingProperties](https://github.com/spring-projects/spring-ai/blob/v2.1.0/auto-configurations/models/spring-ai-autoconfigure-model-ollama/src/main/java/org/springframework/ai/model/ollama/autoconfigure/OllamaEmbeddingProperties.java)
 
+## 8.12 RAG REST 接口
+
+[RagController](../../spring-ai/src/main/java/com/dc/rag/controller/RagController.java) 复用 RagService，启用 openai,ollama-embedding profiles 后可调用。同步 JSON，端口 9090。
+
+- POST /api/rag/ingest：{"documents":[{"text":"JVM 垃圾回收负责回收不可达对象。","metadata":{"source":"demo"}}]}
+- POST /api/rag/search：{"query":"JVM 垃圾回收"}
+- POST /api/rag/basic：{"query":"JVM 垃圾回收"}
+- POST /api/rag/modular：{"query":"JVM 垃圾回收"}
+
+入库返回 chunkCount 和 chunks，检索返回文档及 score，问答返回 content 与 documents（检索候选，不代表实际引用）。入库最多 50 条，每条 20000 字符，query 最多 2000 字符。空白请求返回 400。内存库重启丢失，重复入库可能产生重复记录。当前共享知识库无鉴权、租户隔离或速率控制，仅用于本地学习；不对公网开放。问答会向现有 ChatModel 发送检索正文。
+
+离线 MVC 测试：`./mvnw -pl spring-ai -Dtest=RagControllerTest test`，使用 Mockito RagService，不调用模型；尚未执行。
+
 下一章：[MCP / Agent Skills](09-mcp-skills.md)。

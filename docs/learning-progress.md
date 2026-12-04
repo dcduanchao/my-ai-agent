@@ -25,6 +25,8 @@
 - [ ] RagTest 本地执行及 Maven verify 验证
 - [x] Ollama / Qwen3-Embedding 接入配置及可选测试代码
 - [ ] OllamaEmbeddingTest 真实本地模型验证
+- [x] RAG REST Controller 及 MVC 离线测试代码
+- [ ] RagControllerTest 执行验证
 - [ ] MCP / Skills
 - [ ] Agent / Harness
 - [ ] Workflow / Multi-Agent
