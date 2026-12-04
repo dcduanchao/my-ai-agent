@@ -21,11 +21,12 @@
 - [ ] ToolCallingTest 本地执行及 Maven verify 验证
 - [x] Memory / Session / Context Engineering 源码笔记及离线测试代码（[章节](spring-ai/07-memory-context.md)）
 - [ ] SessionMemoryTest、LegacyMemoryTest 本地执行及 Maven verify 验证
-- [ ] Embedding / RAG
+- [x] Embedding / Vector Store / RAG 源码笔记及离线测试代码（[章节](spring-ai/08-embedding-vector-store-rag.md)）
+- [ ] RagTest 本地执行及 Maven verify 验证
 - [ ] MCP / Skills
 - [ ] Agent / Harness
 - [ ] Workflow / Multi-Agent
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证第六、七章示例，继续 [Embedding / Vector Store / RAG](spring-ai/08-embedding-vector-store-rag.md)。只有实际测试通过才勾选验证项。
+当前下一步：验证第六至八章示例，继续 [MCP / Agent Skills](spring-ai/09-mcp-skills.md)。只有实际测试通过才勾选验证项。

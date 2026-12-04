@@ -28,3 +28,5 @@ OPENAI_API_KEY=你的密钥
 第六章：[Tool Calling](../docs/spring-ai/06-tool-calling.md)，代码 `com.dc.tool`，离线测试 `./mvnw -pl spring-ai -Dtest=ToolCallingTest test`（待执行）。
 
 第七章：[Memory / Session](../docs/spring-ai/07-memory-context.md)，代码 `com.dc.memory`，离线测试 `./mvnw -pl spring-ai -Dtest=SessionMemoryTest,LegacyMemoryTest test`（待执行）。新增 BOM 管理的 session advisor 依赖，版本不变。
+
+第八章：[Embedding / Vector Store / RAG](../docs/spring-ai/08-embedding-vector-store-rag.md)，代码 `com.dc.rag`，离线测试 `./mvnw -pl spring-ai -Dtest=RagTest test`（待执行）。新增 BOM 管理的 RAG 依赖，版本不变。

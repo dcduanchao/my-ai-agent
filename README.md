@@ -38,4 +38,4 @@ Windows 使用 `mvnw.cmd`。真实模型的 Key 可写入模块目录下的本�
 - [框架对比](docs/framework-comparison.md)
 - [AI 助手规范](AGENTS.md)
 
-第七章：[Memory / Context Engineering](docs/spring-ai/07-memory-context.md) 源码笔记与离线测试代码已编写，第六、七章编译及测试待验证。下一章：[Embedding / Vector Store / RAG](docs/spring-ai/08-embedding-vector-store-rag.md)。
+第八章：[Embedding / Vector Store / RAG](docs/spring-ai/08-embedding-vector-store-rag.md) 源码笔记及离线测试已编写，第六至八章编译及测试待验证。下一章：[MCP / Agent Skills](docs/spring-ai/09-mcp-skills.md)。

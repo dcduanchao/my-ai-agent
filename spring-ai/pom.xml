@@ -59,6 +59,16 @@
             <artifactId>spring-ai-session-advisor</artifactId>
         </dependency>
 
+        <!-- RAG：由现有 Spring AI BOM 管理版本 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-vector-store-advisor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-rag</artifactId>
+        </dependency>
+
         <!-- 监控 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
