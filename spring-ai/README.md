@@ -6,6 +6,21 @@
 - [总学习路线](../docs/roadmap.md)
 
 从仓库根目录执行 `./mvnw -pl spring-ai -am verify`。
-真实模型启动：`./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai`（需环境变量 OPENAI_API_KEY）。
+
+## 本地模型密钥
+
+在本模块的 `pom.xml` 旁创建 `application-local.properties`，按下面的格式填写。Git 会忽略此文件，它也在 Maven 资源目录之外。
+
+```properties
+OPENAI_API_KEY=你的密钥
+```
+
+使用 DashScope 时可在同一文件中填写 `DASHSCOPE_API_KEY`。从仓库根目录或 `spring-ai` 模块目录启动时，应用会自动读取本地配置。同名环境变量优先。共享的模型名称和服务地址继续在 `src/main/resources/application-openai.properties` 中维护。
+
+在 PowerShell 中从仓库根目录启动真实模型示例：
+
+```powershell
+.\mvnw.cmd -pl spring-ai spring-boot:run "-Dspring-boot.run.profiles=openai"
+```
 
 第五章：[Advisor 责任链](../docs/spring-ai/05-advisor.md)，代码位于 `com.dc.advisor`；离线测试 `./mvnw -pl spring-ai -Dtest=AdvisorTest test`（待执行）。

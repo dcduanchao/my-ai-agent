@@ -1,8 +1,12 @@
 # 05 Advisor 责任链
 
-基线：JDK 21 / Spring Boot 4.2.0 / Spring AI 2.1.0。以官方 v2.1.0 标签为依据，不修改 POM。源码已核对，示例及测试尚未运行 Maven。
+基线为 JDK 21、Spring Boot 4.2.0 和 Spring AI 2.1.0。源码按官方 v2.1.0 标签核对。
 
 ## 5.1 架构与接口
+
+Advisor 是 Spring AI ChatClient 层提供的请求与响应拦截、增强及执行控制机制。
+
+如果你熟悉 Spring MVC 的 Filter、Interceptor、Spring AOP，以及 Spring Security 的 FilterChain，那么理解 Advisor 会相对容易
 
 Advisor 是 ChatClient 层的环绕执行机制，可实现日志、上下文增强、输入校验、Memory、RAG 与工具循环，不等于 Spring AOP 代理，也不是完整 Agent Runtime。
 
@@ -11,8 +15,13 @@ flowchart TD
     C[ChatClient] --> D[DefaultAroundAdvisorChain]
     D --> L[LoggingAdvisor]
     L --> X[ContextAdvisor]
-    X --> G[GuardrailAdvisor]
-    G --> T[ToolCallingAdvisor]
+    X -->|同步| G[GuardrailAdvisor]
+    X -->|流式| K[StreamChunkLoggingAdvisor]
+    K --> G
+    G --> S[PromptStyleAdvisor]
+    S --> U[TokenUsageAdvisor]
+    U --> F[ResponseFooterAdvisor]
+    F --> T[ToolCallingAdvisor]
     T --> M[ChatModelCallAdvisor / ChatModelStreamAdvisor]
     M --> P[ChatModel]
 ```
@@ -50,7 +59,11 @@ DefaultAroundAdvisorChain 保存 originalCallAdvisors/originalStreamAdvisors（L
 |---|---:|
 | LoggingAdvisor（本章） | HIGHEST_PRECEDENCE + 10 |
 | ContextAdvisor（本章） | HIGHEST_PRECEDENCE + 20 |
+| StreamChunkLoggingAdvisor（仅流式） | HIGHEST_PRECEDENCE + 25 |
 | GuardrailAdvisor（本章） | HIGHEST_PRECEDENCE + 30 |
+| PromptStyleAdvisor（本章） | HIGHEST_PRECEDENCE + 40 |
+| TokenUsageAdvisor（本章） | HIGHEST_PRECEDENCE + 50 |
+| ResponseFooterAdvisor（本章） | HIGHEST_PRECEDENCE + 60 |
 | Chat Memory 默认 | HIGHEST_PRECEDENCE + 200 |
 | ToolCallingAdvisor 默认 | HIGHEST_PRECEDENCE + 300 |
 | 两个模型终端 Advisor | LOWEST_PRECEDENCE |
@@ -60,7 +73,11 @@ DefaultAroundAdvisorChain 保存 originalCallAdvisors/originalStreamAdvisors（L
 |---|---:|
 | LoggingAdvisor（本章） | HIGHEST_PRECEDENCE + 10 |
 | ContextAdvisor（本章） | HIGHEST_PRECEDENCE + 20 |
+| StreamChunkLoggingAdvisor（仅流式） | HIGHEST_PRECEDENCE + 25 |
 | GuardrailAdvisor（本章） | HIGHEST_PRECEDENCE + 30 |
+| PromptStyleAdvisor（本章） | HIGHEST_PRECEDENCE + 40 |
+| TokenUsageAdvisor（本章） | HIGHEST_PRECEDENCE + 50 |
+| ResponseFooterAdvisor（本章） | HIGHEST_PRECEDENCE + 60 |
 | Chat Memory 默认 | HIGHEST_PRECEDENCE + 200 |
 | ToolCallingAdvisor 默认 | HIGHEST_PRECEDENCE + 300 |
 | 两个模型终端 Advisor | LOWEST_PRECEDENCE |
@@ -126,18 +143,70 @@ flowchart TD
 
 - [LoggingAdvisor](../../spring-ai/src/main/java/com/dc/advisor/LoggingAdvisor.java)
 - [ContextAdvisor](../../spring-ai/src/main/java/com/dc/advisor/ContextAdvisor.java)
+- [StreamChunkLoggingAdvisor](../../spring-ai/src/main/java/com/dc/advisor/StreamChunkLoggingAdvisor.java)
 - [GuardrailAdvisor](../../spring-ai/src/main/java/com/dc/advisor/GuardrailAdvisor.java)
+- [PromptStyleAdvisor](../../spring-ai/src/main/java/com/dc/advisor/PromptStyleAdvisor.java)
+- [TokenUsageAdvisor](../../spring-ai/src/main/java/com/dc/advisor/TokenUsageAdvisor.java)
+- [ResponseFooterAdvisor](../../spring-ai/src/main/java/com/dc/advisor/ResponseFooterAdvisor.java)
 - [AdvisorService](../../spring-ai/src/main/java/com/dc/advisor/AdvisorService.java)
+- [AdvisorController](../../spring-ai/src/main/java/com/dc/advisor/controller/AdvisorController.java)
 - [AdvisorTest](../../spring-ai/src/test/java/com/dc/advisor/AdvisorTest.java)
 
-AdvisorService 仅在 openai profile 启用，默认注册三个 Advisor；示例使用真实 ChatClient 与 Mockito ChatModel，不需要 API Key。测试覆盖顺序、上下文隔离、同步拒绝、流式上下文、流式拒绝及 copy 后缀重复执行。重复执行测试仅模拟后缀重入，不是实际工具调用测试。不新增 HTTP 接口，避免扩大章节范围。
+AdvisorController 和 AdvisorService 随 `openai` profile 启用。同步请求经过六个自定义 Advisor，流式请求还经过 StreamChunkLoggingAdvisor。在 `spring-ai/application-local.properties` 或环境变量中配置 `OPENAI_API_KEY` 后，在 PowerShell 中从仓库根目录启动应用。
+
+```powershell
+.\mvnw.cmd -pl spring-ai spring-boot:run "-Dspring-boot.run.profiles=openai"
+```
+
+在另一个 PowerShell 窗口发送同步请求。
+
+```powershell
+$body = [Text.Encoding]::UTF8.GetBytes('{"message":"你好"}')
+Invoke-RestMethod -Method Post -Uri http://localhost:9090/api/advisor/chat -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+通过长度校验后，`PromptStyleAdvisor.before` 使用 `Prompt.augmentSystemMessage` 在已有系统消息末尾追加“请先给出结论，再用简短的示例解释。”。请求没有系统消息时，框架会创建一条。用户原文保留在用户消息中，两个接口共用这条规则。
+
+响应中的 `content` 是模型回复，`traceId` 来自 `ContextAdvisor`。`TokenUsageAdvisor` 从 `ChatResponse.getMetadata().getUsage()` 读取供应商报告的用量并写入响应上下文。下面是一个同步响应示例。
+
+```json
+{
+  "content": "接口定义了一组行为。例如，Runnable 定义了 run() 方法。\n\n【回答完毕】",
+  "traceId": "ac93f46c-f35c-4d1b-b417-b79bc94592dc",
+  "usage": {"promptTokens": 28, "completionTokens": 17, "totalTokens": 45, "cacheReadInputTokens": 0}
+}
+```
+
+`ResponseFooterAdvisor.after()` 逐个检查候选回复。当结束原因为正常完成（如 OpenAI 的 `stop`）且消息没有工具调用时，通过 `AssistantMessage.mutate().part(...)` 追加“【回答完毕】”。流式调用可以先收到正文，再从结束块收到标记。若模型省略结束原因，或因 token 上限截断，则返回原文。可以在 `after()` 设置断点，对比模型原始消息和接口返回的 `content`。
+
+`promptTokens` 包含系统提示词的消耗，`completionTokens` 表示模型输出消耗。本地追加的结束标记不产生模型 token 费用。按供应商定价估算费用时，输入和输出分别乘以对应单价。如果命中缓存，`cacheReadInputTokens` 是输入 token 的子集，按供应商的缓存费率核算。接口返回计量数据，实际金额由模型、币种和价目表决定。
+
+流式接口逐块读取 usage，以覆盖独立于正文和 finishReason 的用量块。客户端按 `traceId` 取最新的有效用量快照；重复上报的累计值只取一次。缺少用量时 `usage` 为空。供应商可能只在末尾上报，提前取消的请求可能拿不到最终用量。
+
+```bash
+curl -N http://localhost:9090/api/advisor/stream -H 'Content-Type: application/json' -d '{"message":"你好"}'
+```
+
+### 在 IDEA 中逐块查看响应
+
+运行 `AdvisorTest.logsEachStreamChunkAsItArrives()`。测试会打开逐块 DEBUG 日志，使用模拟模型依次返回两段正文、结束块和用量块。每收到一块就会在控制台打印一行，同一请求的日志共享 traceId。要逐步调试，在 `StreamChunkLoggingAdvisor.logChunk()` 中的 `log.debug(...)` 行设置断点，每次继续执行就能看到下一块。
+
+查看真实模型时，在 IDEA 的启动配置中向 Program arguments 加入以下参数，再调用流式接口。
+
+```text
+--logging.level.com.dc.advisor.StreamChunkLoggingAdvisor=DEBUG
+```
+
+日志中的 `content` 是当前即将发送给客户端的增量正文，块序号从 1 开始。模型决定每次输出的文本长度和上报用量的时机。
+
+离线测试使用真实 ChatClient 和 Mockito ChatModel，覆盖执行顺序、上下文隔离、同步拒绝、流式上下文、流式拒绝及 copy 后缀重复执行。
 
 ```bash
 ./mvnw -pl spring-ai -Dtest=AdvisorTest test
 ./mvnw -pl spring-ai -am verify
 ```
 
-当前环境确认 JDK 21 可用，但 mvn 未安装，git 访问 GitHub DNS 失败，无法取得可执行工作树和依赖；Maven 编译与测试未执行，不能标记通过。
+本次在 JDK 21 下直接运行 Wrapper 配置版本的 Maven 3.10.2，`-pl spring-ai -am verify` 通过。23 项测试全部通过，其中 10 项为 Advisor 测试，包含逐块日志、正常结束、截断以及 SSE 正文、结束块和用量块的处理。Windows 的 `mvnw.cmd` 在定位本地缓存时启动失败。
 
 ## 5.7 IDEA Debug
 
@@ -162,4 +231,4 @@ AdvisorService 仅在 openai profile 启用，默认注册三个 Advisor；示�
 - [ChatClientResponse](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/ChatClientResponse.java)
 - [DefaultChatClient](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/DefaultChatClient.java)
 
-下一章：[Tool Calling](06-tool-calling.md)；先完成本地验证。
+下一章：[Tool Calling](06-tool-calling.md)。

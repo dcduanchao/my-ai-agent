@@ -16,7 +16,7 @@
 - [x] ChatClient 与结构化输出源码笔记及实战代码（[章节](spring-ai/04-chat-client.md)）
 - [ ] ChatClientTest 本地执行及真实模型验证
 - [x] Advisor 源码笔记、实战与离线测试代码（[章节](spring-ai/05-advisor.md)）
-- [ ] AdvisorTest 本地执行及 Maven verify 验证
+- [x] AdvisorTest 本地执行及 spring-ai 模块 Maven verify 验证
 - [ ] Tool Calling
 - [ ] Memory / Context Engineering
 - [ ] Embedding / RAG

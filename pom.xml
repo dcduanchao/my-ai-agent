@@ -10,6 +10,7 @@
     <!-- 仅聚合，不统一引入 Spring Boot / AI BOM -->
     <modules>
         <module>spring-ai</module>
+        <module>spring-cli</module>
         <module>spring-ai-alibaba</module>
         <module>agentscope-java</module>
         <module>langchain4j</module>

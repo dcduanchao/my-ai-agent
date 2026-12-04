@@ -10,12 +10,15 @@ import reactor.core.publisher.Flux;
 @Profile("openai")
 public class AdvisorService {
 
+    public static final int MAX_MESSAGE_LENGTH = 2000;
+
     private final ChatClient client;
 
     public AdvisorService(ChatClient.Builder builder) {
         // 刻意打乱注册顺序，实际执行由 getOrder 决定。
-        this.client = builder.defaultAdvisors(new GuardrailAdvisor(2000),
-                new ContextAdvisor(), new LoggingAdvisor()).build();
+        this.client = builder.defaultAdvisors(new GuardrailAdvisor(MAX_MESSAGE_LENGTH),
+                new TokenUsageAdvisor(), new ContextAdvisor(), new PromptStyleAdvisor(),
+                new ResponseFooterAdvisor(), new StreamChunkLoggingAdvisor(), new LoggingAdvisor()).build();
     }
 
     public ChatClientResponse chat(String message) {

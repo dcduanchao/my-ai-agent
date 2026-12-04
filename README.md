@@ -28,7 +28,7 @@ JDK 21，Spring AI 模块使用 Spring Boot 4.2.0、Spring AI 2.1.0、Spring MVC
 curl http://localhost:9090/actuator/health
 ```
 
-Windows 使用 mvnw.cmd。真实模型需 OPENAI_API_KEY，并执行 `./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai`。
+Windows 使用 `mvnw.cmd`。真实模型的 Key 可写入模块目录下的本地配置文件，配置与启动命令见 [Spring AI 模块说明](spring-ai/README.md)。
 
 ## 总体文档
 

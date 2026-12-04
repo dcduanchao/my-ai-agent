@@ -1,0 +1,16 @@
+spring:
+  ai:
+    mcp:
+      client:
+        enabled: true
+        type: SYNC
+        initialized: true
+        request-timeout: 300s
+        streamable-http:
+          connections:
+            gradio:
+              url: https://rdata92-qwen-image-21-uncensored.hf.space
+              endpoint: /gradio_api/mcp/
+
+
+
