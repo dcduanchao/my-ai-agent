@@ -59,6 +59,12 @@
             <artifactId>spring-ai-session-advisor</artifactId>
         </dependency>
 
+        <!-- 本地 Embedding：由现有 Spring AI BOM 管理版本 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+        </dependency>
+
         <!-- RAG：由现有 Spring AI BOM 管理版本 -->
         <dependency>
             <groupId>org.springframework.ai</groupId>

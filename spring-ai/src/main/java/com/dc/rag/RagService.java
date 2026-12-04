@@ -14,10 +14,12 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.core.task.SyncTaskExecutor;
 import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 @Service
 @Profile("openai")
+@ConditionalOnProperty(name = "spring.ai.model.embedding", havingValue = "ollama")
 public class RagService {
     private final SimpleVectorStore store;
     private final ChatClient client;

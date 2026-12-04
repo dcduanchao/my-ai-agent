@@ -23,6 +23,8 @@
 - [ ] SessionMemoryTest、LegacyMemoryTest 本地执行及 Maven verify 验证
 - [x] Embedding / Vector Store / RAG 源码笔记及离线测试代码（[章节](spring-ai/08-embedding-vector-store-rag.md)）
 - [ ] RagTest 本地执行及 Maven verify 验证
+- [x] Ollama / Qwen3-Embedding 接入配置及可选测试代码
+- [ ] OllamaEmbeddingTest 真实本地模型验证
 - [ ] MCP / Skills
 - [ ] Agent / Harness
 - [ ] Workflow / Multi-Agent

@@ -176,4 +176,78 @@ RewriteQueryTransformer 重写问题以适应搜索系统；CompressionQueryTran
 - [CompressionQueryTransformer](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/preretrieval/query/transformation/CompressionQueryTransformer.java)
 - [MultiQueryExpander](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/preretrieval/query/expansion/MultiQueryExpander.java)
 
+## 8.11 Ollama + Qwen3-Embedding 本地部署
+
+采用混合架构：现有 OpenAI ChatModel 不变，EmbeddingModel 由 Ollama 提供。新增 BOM 管理的 spring-ai-starter-model-ollama，不调整版本。默认 embedding=none，使用 openai,ollama-embedding 两个 profile 才启用本例；RagService 仅在选择 Ollama embedding 时注册，避免默认缺少 EmbeddingModel 导致启动失败。其他章节及离线 RagTest 不变。
+
+```mermaid
+flowchart LR
+    D[Document / Query] --> E[OllamaEmbeddingModel]
+    E --> O[Ollama /api/embed]
+    O --> Q[Qwen3-Embedding]
+    Q --> V[SimpleVectorStore]
+    V --> R[RAG Advisor]
+    R --> C[OpenAiChatModel]
+```
+
+安装：https://ollama.com/download 。Linux 可使用官方安装说明；桌面系统启动 Ollama 应用后无需重复 serve。模型列表：https://ollama.com/library/qwen3-embedding 。
+
+| Tag | 下载大小约 | 原始输出维度 |
+|---|---:|---:|
+| qwen3-embedding:0.6b | 639 MB | 1024 |
+| qwen3-embedding:4b | 2.5 GB | 2560 |
+| qwen3-embedding:8b | 4.7 GB | 4096 |
+
+```markdown
+| Tag | 下载大小约 | 原始输出维度 |
+|---|---:|---:|
+| qwen3-embedding:0.6b | 639 MB | 1024 |
+| qwen3-embedding:4b | 2.5 GB | 2560 |
+| qwen3-embedding:8b | 4.7 GB | 4096 |
+```
+
+下载大小不是实际 RAM/VRAM 占用。默认选 0.6b 便于学习，不使用 latest（目前为 8b）。模型卡：https://huggingface.co/Qwen/Qwen3-Embedding-0.6B 。
+
+```bash
+# 在服务尚未运行时另开终端执行 ollama serve
+ollama pull qwen3-embedding:0.6b
+ollama list
+curl http://localhost:11434/api/embed -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-embedding:0.6b","input":["JVM 垃圾回收","天气预报"],"truncate":false}'
+```
+
+API 返回 embeddings 二维数组，可用 jq '.embeddings | map(length)' 检查维度。接口为 /api/embed 而不是旧 /api/embeddings。官方 API：https://docs.ollama.com/api/embed 。远端部署需配置 OLLAMA_BASE_URL，服务端仅在可信网络中开放端口，避免将默认无鉴权接口暴露公网。
+
+### Spring AI 配置与源码
+
+配置文件 [application-ollama-embedding.properties](../../spring-ai/src/main/resources/application-ollama-embedding.properties) 使用 2.1 扁平属性 spring.ai.ollama.embedding.model，而非废弃的 options.model。明确 spring.ai.model.chat=openai 和 spring.ai.model.embedding=ollama，防止多个 provider 默认装配冲突。truncate=false 让过长输入报错；keep-alive=5m；手动 pull，启动不自动下载。通过 OLLAMA_EMBEDDING_MODEL 更换模型，未指定 dimensions 时使用模型默认维度。2.1.0 OllamaEmbeddingOptions 有 dimensions 方法，但 OllamaEmbeddingProperties.toOptions 未绑定该字段，不虚构配置项。
+
+```bash
+./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai,ollama-embedding
+```
+
+OpenAI Key 仍按已有本地配置提供。仅向量化和检索在本地，RAG 增强后的文本会发给现有 ChatModel，不能宣称全链路离线。
+
+OllamaEmbeddingAutoConfiguration 通过 ConditionalOnProperty 选择 ollama，OllamaEmbeddingProperties.toOptions -> OllamaEmbeddingModel.builder -> call(EmbeddingRequest) 合并 options -> OllamaApi.EmbeddingsRequest -> OllamaApi.embed POST /api/embed -> EmbeddingResponse。embed(Document) 直接使用 getText，不像 OpenAiEmbeddingModel 使用格式化元数据。Observation 会记录模型调用，dimensions 可能触发探测请求。
+
+Qwen 模型卡推荐检索 query 使用任务指令（Instruct: Given a technical question, retrieve relevant passages that answer the question. 换行 Query: 原始问题），文档保持原文。基础示例不自动加入指令；进阶可在检索层统一加前缀，避免修改最终生成的原始问题，并使用真实数据评估。CL100K_BASE 切分不是 Qwen tokenizer；truncate=false 有助于暴露长度错误。更换模型/维度/预处理后重新入库，禁止混合不同向量空间。阈值 0.7 是旧教学默认，真实模型需校准。
+
+### 真实本地测试
+
+[OllamaEmbeddingTest](../../spring-ai/src/test/java/com/dc/rag/OllamaEmbeddingTest.java) 默认跳过，显式开启后仅调用 Ollama，验证批量向量、维度、有限数值与真实 SimpleVectorStore 自匹配检索，不调用 ChatModel。自匹配仅为连通性测试，不是语义质量评估。
+
+```bash
+RUN_OLLAMA_EMBEDDING_TEST=true ./mvnw -pl spring-ai -Dtest=OllamaEmbeddingTest test
+./mvnw -pl spring-ai -Dtest=RagTest test
+```
+
+PowerShell: `$env:RUN_OLLAMA_EMBEDDING_TEST='true'` 后执行 `.\mvnw.cmd -pl spring-ai -Dtest=OllamaEmbeddingTest test`，结束后 Remove-Item Env:RUN_OLLAMA_EMBEDDING_TEST。
+
+本次实际检查 JDK 21 可用；mvn、ollama 不在 PATH，GitHub Git DNS 失败，localhost:11434 连接失败。未执行 Maven、未部署模型、未运行真实测试。
+
+官方 v2.1.0 源码：
+- [OllamaEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/v2.1.0/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/OllamaEmbeddingModel.java)
+- [OllamaApi](https://github.com/spring-projects/spring-ai/blob/v2.1.0/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaApi.java)
+- [OllamaEmbeddingProperties](https://github.com/spring-projects/spring-ai/blob/v2.1.0/auto-configurations/models/spring-ai-autoconfigure-model-ollama/src/main/java/org/springframework/ai/model/ollama/autoconfigure/OllamaEmbeddingProperties.java)
+
 下一章：[MCP / Agent Skills](09-mcp-skills.md)。

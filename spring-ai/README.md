@@ -30,3 +30,5 @@ OPENAI_API_KEY=你的密钥
 第七章：[Memory / Session](../docs/spring-ai/07-memory-context.md)，代码 `com.dc.memory`，离线测试 `./mvnw -pl spring-ai -Dtest=SessionMemoryTest,LegacyMemoryTest test`（待执行）。新增 BOM 管理的 session advisor 依赖，版本不变。
 
 第八章：[Embedding / Vector Store / RAG](../docs/spring-ai/08-embedding-vector-store-rag.md)，代码 `com.dc.rag`，离线测试 `./mvnw -pl spring-ai -Dtest=RagTest test`（待执行）。新增 BOM 管理的 RAG 依赖，版本不变。
+
+第八章补充：Ollama + Qwen3-Embedding，先 `ollama pull qwen3-embedding:0.6b`，再使用 `openai,ollama-embedding` profiles；真实测试需 `RUN_OLLAMA_EMBEDDING_TEST=true`，尚未执行。详见第八章 8.11。
