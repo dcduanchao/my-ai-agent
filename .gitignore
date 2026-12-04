@@ -44,4 +44,4 @@ logs/
 *.log
 .DS_Store
 
-!**/application-local.properties
+
