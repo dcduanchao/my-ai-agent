@@ -4,14 +4,17 @@ package com.dc;
 import com.dc.config.ToolMonitorAdvisor;
 import com.dc.service.ToolService;
 import jakarta.annotation.Resource;
+import org.springaicommunity.agent.exec.LocalExecBackend;
 import org.springaicommunity.agent.tools.FileSystemTools;
 import org.springaicommunity.agent.tools.ShellTools;
+import org.springaicommunity.agent.tools.SkillsTool;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,8 +22,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -32,6 +37,9 @@ public class SpringCliInitNew implements CommandLineRunner {
     @Value("classpath:system.txt")
     private  org.springframework.core.io.Resource  systemPrompt;
 
+    @Value("${agent.skill.dirs:}")
+    private List<org.springframework.core.io.Resource> agentSkillDirs;
+
     @Resource
     private ChatModel chatModel;
 
@@ -40,6 +48,15 @@ public class SpringCliInitNew implements CommandLineRunner {
 
     @Autowired
     private ToolService toolService;
+
+    @Value("${skill.image.url}")
+    private String imageUrl;
+
+    @Value("${skill.image.key}")
+    private String imageKey;
+
+    @Value("${skill.image.model}")
+    private String imageModel;
 
     @Autowired
     private ToolCallbackProvider toolCallbackProvider;
@@ -61,7 +78,17 @@ public class SpringCliInitNew implements CommandLineRunner {
         System.out.println("欢迎来到dc-cli");
 
         FileSystemTools fileSystemTools = FileSystemTools.builder().build();
-        ShellTools shellTools = ShellTools.builder().build();
+        // 在启动 CLI 时确定保存目录，后续 Shell 即使切换到技能目录也使用同一路径。
+        String imageOutputDir = Path.of("output").toAbsolutePath().normalize().toString()
+                .replace(File.separatorChar, '/');
+        // 让 Shell 请求使用 Spring 解析后的本地配置，命令文本只引用环境变量。
+        LocalExecBackend shellBackend = LocalExecBackend.builder().environment(Map.of(
+                "SKILL_IMAGE_URL", imageUrl,
+                "SKILL_IMAGE_KEY", imageKey,
+                "SKILL_IMAGE_MODEL", imageModel,
+                "SKILL_IMAGE_OUTPUT_DIR", imageOutputDir)).build();
+        ShellTools shellTools = ShellTools.builder().execBackend(shellBackend).build();
+        ToolCallback skillTool = SkillsTool.builder().addSkillsResources(agentSkillDirs).build();
 
         for (var callback : toolCallbackProvider.getToolCallbacks()) {
 
@@ -80,6 +107,7 @@ public class SpringCliInitNew implements CommandLineRunner {
                 .defaultAdvisors(SimpleLoggerAdvisor.builder().build())
                 .defaultTools(toolService)
                 .defaultTools(toolCallbackProvider)
+
                 .build();
 
         String sessionId="session-"+ UUID.randomUUID().toString();
@@ -106,7 +134,7 @@ public class SpringCliInitNew implements CommandLineRunner {
                         .user(userMessage)
                         .advisors(SessionAdvisors.session(sessionId))
                         .advisors(toolMonitor)
-                        .tools(fileSystemTools, shellTools)
+                        .tools(fileSystemTools, shellTools,skillTool)
                         .stream()
                         .chatResponse()
                         .doOnNext(response -> {
