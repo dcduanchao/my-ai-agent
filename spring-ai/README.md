@@ -26,3 +26,5 @@ OPENAI_API_KEY=你的密钥
 第五章：[Advisor 责任链](../docs/spring-ai/05-advisor.md)，代码位于 `com.dc.advisor`；离线测试 `./mvnw -pl spring-ai -Dtest=AdvisorTest test`（第五章已有通过记录）。
 
 第六章：[Tool Calling](../docs/spring-ai/06-tool-calling.md)，代码 `com.dc.tool`，离线测试 `./mvnw -pl spring-ai -Dtest=ToolCallingTest test`（待执行）。
+
+第七章：[Memory / Session](../docs/spring-ai/07-memory-context.md)，代码 `com.dc.memory`，离线测试 `./mvnw -pl spring-ai -Dtest=SessionMemoryTest,LegacyMemoryTest test`（待执行）。新增 BOM 管理的 session advisor 依赖，版本不变。

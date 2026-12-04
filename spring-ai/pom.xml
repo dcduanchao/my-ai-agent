@@ -53,6 +53,12 @@
             <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
 
+        <!-- Spring AI 2.1 Session Memory：由现有 BOM 管理版本 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-session-advisor</artifactId>
+        </dependency>
+
         <!-- 监控 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

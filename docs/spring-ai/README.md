@@ -8,7 +8,7 @@
 - [x] [04-chat-client](04-chat-client.md)
 - [x] [05-advisor](05-advisor.md)
 - [x] [06-tool-calling](06-tool-calling.md)
-- [ ] [07-memory-context](07-memory-context.md)
+- [x] [07-memory-context](07-memory-context.md)
 - [ ] [08-embedding-vector-store-rag](08-embedding-vector-store-rag.md)
 - [ ] [09-mcp-skills](09-mcp-skills.md)
 - [ ] [10-agent-runtime](10-agent-runtime.md)
@@ -16,4 +16,4 @@
 - [ ] [12-agent-workflow](12-agent-workflow.md)
 - [Spring Boot 新版项目区别](新版项目区别.md)
  
-第五章已有 Maven 验证通过记录；第六章代码及笔记已编写，Maven 验证待执行。
+第五章已有 Maven 验证通过记录；第六、七章代码及笔记已编写，Maven 验证待执行。

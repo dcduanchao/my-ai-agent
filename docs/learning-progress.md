@@ -19,7 +19,8 @@
 - [x] AdvisorTest 本地执行及 spring-ai 模块 Maven verify 验证
 - [x] Tool Calling 源码笔记、实战及离线测试代码（[章节](spring-ai/06-tool-calling.md)）
 - [ ] ToolCallingTest 本地执行及 Maven verify 验证
-- [ ] Memory / Context Engineering
+- [x] Memory / Session / Context Engineering 源码笔记及离线测试代码（[章节](spring-ai/07-memory-context.md)）
+- [ ] SessionMemoryTest、LegacyMemoryTest 本地执行及 Maven verify 验证
 - [ ] Embedding / RAG
 - [ ] MCP / Skills
 - [ ] Agent / Harness
@@ -27,4 +28,4 @@
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证第六章示例，继续 [Memory / Context Engineering](spring-ai/07-memory-context.md)。只有实际测试通过才勾选验证项。
+当前下一步：验证第六、七章示例，继续 [Embedding / Vector Store / RAG](spring-ai/08-embedding-vector-store-rag.md)。只有实际测试通过才勾选验证项。
