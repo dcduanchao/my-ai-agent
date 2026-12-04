@@ -17,7 +17,8 @@
 - [ ] ChatClientTest 本地执行及真实模型验证
 - [x] Advisor 源码笔记、实战与离线测试代码（[章节](spring-ai/05-advisor.md)）
 - [x] AdvisorTest 本地执行及 spring-ai 模块 Maven verify 验证
-- [ ] Tool Calling
+- [x] Tool Calling 源码笔记、实战及离线测试代码（[章节](spring-ai/06-tool-calling.md)）
+- [ ] ToolCallingTest 本地执行及 Maven verify 验证
 - [ ] Memory / Context Engineering
 - [ ] Embedding / RAG
 - [ ] MCP / Skills
@@ -26,4 +27,4 @@
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：本地验证 ChatModel、ChatClient 与 Advisor 示例，继续 [Tool Calling](spring-ai/06-tool-calling.md)。只有实际测试通过才勾选验证项。
+当前下一步：验证第六章示例，继续 [Memory / Context Engineering](spring-ai/07-memory-context.md)。只有实际测试通过才勾选验证项。

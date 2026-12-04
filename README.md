@@ -38,4 +38,4 @@ Windows 使用 `mvnw.cmd`。真实模型的 Key 可写入模块目录下的本�
 - [框架对比](docs/framework-comparison.md)
 - [AI 助手规范](AGENTS.md)
 
-第五章：[Advisor](docs/spring-ai/05-advisor.md) 源码笔记与示例已编写。ChatModel、ChatClient 与 Advisor 编译及测试待本地验证。下一章：[Tool Calling](docs/spring-ai/06-tool-calling.md)。
+第六章：[Tool Calling](docs/spring-ai/06-tool-calling.md) 源码笔记与离线测试代码已编写，编译及测试待验证。下一章：[Memory / Context Engineering](docs/spring-ai/07-memory-context.md)。

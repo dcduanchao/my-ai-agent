@@ -24,4 +24,4 @@
 - 文档采用中文 Markdown，图优先 Mermaid，表格保留可复制源码；每个模块的章节放 docs/<模块名>/，代码和文档路径一一对应。
 
 ## 当前任务
-Advisor 源码笔记及示例已编写，先从根目录用 ./mvnw -pl spring-ai -am verify 验证。下一章 Tool Calling：使用现有 docs/spring-ai/06-tool-calling.md，验证工具循环与限制，不修改框架版本。
+Tool Calling 源码笔记、示例及离线测试已编写，先执行 ./mvnw -pl spring-ai -am verify。下一章 Memory / Context Engineering：使用现有 docs/spring-ai/07-memory-context.md，不修改框架版本。
