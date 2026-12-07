@@ -20,7 +20,7 @@ OPENAI_API_KEY=你的密钥
 在 PowerShell 中从仓库根目录启动真实模型示例：
 
 ```powershell
-.\mvnw.cmd -pl spring-ai spring-boot:run "-Dspring-boot.run.profiles=openai"
+.\mvnw.cmd -pl spring-ai spring-boot:run
 ```
 
 第五章：[Advisor 责任链](../docs/spring-ai/05-advisor.md)，代码位于 `com.dc.advisor`；离线测试 `./mvnw -pl spring-ai -Dtest=AdvisorTest test`（第五章已有通过记录）。
@@ -34,3 +34,4 @@ OPENAI_API_KEY=你的密钥
 第八章补充：Ollama + Qwen3-Embedding，先 `ollama pull qwen3-embedding:0.6b`，再使用 `openai,ollama-embedding` profiles；真实测试需 `RUN_OLLAMA_EMBEDDING_TEST=true`，尚未执行。详见第八章 8.11。
 
 RAG REST：`/api/rag/ingest`、`/search`、`/basic`、`/modular`（均为 POST，路径前缀 `/api/rag`）。见第八章 8.12，MVC 测试待执行。
+启动时默认加载 `openai` 和 `ollama-embedding` 两个 profile。OpenAI 负责聊天，Ollama 负责向量化。使用第八章的 0.6b 模型示例时，将 `OLLAMA_EMBEDDING_MODEL` 设为已下载的 `qwen3-embedding:0.6b`。真实模型测试通过 `RUN_OLLAMA_EMBEDDING_TEST=true` 单独启用。详见第八章 8.11。

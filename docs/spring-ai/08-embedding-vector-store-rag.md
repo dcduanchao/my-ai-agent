@@ -178,7 +178,7 @@ RewriteQueryTransformer 重写问题以适应搜索系统；CompressionQueryTran
 
 ## 8.11 Ollama + Qwen3-Embedding 本地部署
 
-采用混合架构：现有 OpenAI ChatModel 不变，EmbeddingModel 由 Ollama 提供。新增 BOM 管理的 spring-ai-starter-model-ollama，不调整版本。默认 embedding=none，使用 openai,ollama-embedding 两个 profile 才启用本例；RagService 仅在选择 Ollama embedding 时注册，避免默认缺少 EmbeddingModel 导致启动失败。其他章节及离线 RagTest 不变。
+应用启动时默认激活 `openai` 和 `ollama-embedding` 两个 profile。OpenAI 提供 ChatModel，Ollama 提供 EmbeddingModel。仅激活 `openai` 时，基础配置的 `spring.ai.model.embedding=none` 生效。RagService 仅在选择 Ollama embedding 时注册。
 
 ```mermaid
 flowchart LR
@@ -206,7 +206,7 @@ flowchart LR
 | qwen3-embedding:8b | 4.7 GB | 4096 |
 ```
 
-下载大小不是实际 RAM/VRAM 占用。默认选 0.6b 便于学习，不使用 latest（目前为 8b）。模型卡：https://huggingface.co/Qwen/Qwen3-Embedding-0.6B 。
+下载大小与实际 RAM/VRAM 占用不同。以下示例使用 0.6b，运行应用时可通过 `OLLAMA_EMBEDDING_MODEL=qwen3-embedding:0.6b` 指定相同的模型标签。[模型卡](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B)
 
 ```bash
 # 在服务尚未运行时另开终端执行 ollama serve
@@ -223,7 +223,7 @@ API 返回 embeddings 二维数组，可用 jq '.embeddings | map(length)' 检�
 配置文件 [application-ollama-embedding.properties](../../spring-ai/src/main/resources/application-ollama-embedding.properties) 使用 2.1 扁平属性 spring.ai.ollama.embedding.model，而非废弃的 options.model。明确 spring.ai.model.chat=openai 和 spring.ai.model.embedding=ollama，防止多个 provider 默认装配冲突。truncate=false 让过长输入报错；keep-alive=5m；手动 pull，启动不自动下载。通过 OLLAMA_EMBEDDING_MODEL 更换模型，未指定 dimensions 时使用模型默认维度。2.1.0 OllamaEmbeddingOptions 有 dimensions 方法，但 OllamaEmbeddingProperties.toOptions 未绑定该字段，不虚构配置项。
 
 ```bash
-./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai,ollama-embedding
+./mvnw -pl spring-ai spring-boot:run
 ```
 
 OpenAI Key 仍按已有本地配置提供。仅向量化和检索在本地，RAG 增强后的文本会发给现有 ChatModel，不能宣称全链路离线。
