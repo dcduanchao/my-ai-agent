@@ -29,9 +29,11 @@
 - [ ] RagControllerTest 执行验证
 - [x] MCP / Skills 源码笔记、示例及离线测试代码（[章节](spring-ai/09-mcp-skills.md)）
 - [ ] McpChapterTest、SkillCatalogTest、MCP 联调及 Maven verify 验证
-- [ ] Agent / Harness
-- [ ] Workflow / Multi-Agent
+- [x] [Agent Runtime](spring-ai/10-agent-runtime.md) 源码笔记、示例与离线测试
+- [x] [Agent Harness](spring-ai/11-agent-harness.md) 笔记、预算与观测示例及离线测试
+- [x] [Workflow / Multi-Agent](spring-ai/12-agent-workflow.md) 五类工作流及离线测试代码
+- [ ] AgentRuntimeTest、RunGuardTest、AgentWorkflowsTest 编译执行及真实模型验证
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证第六至八章示例，验证 [MCP / Agent Skills](spring-ai/09-mcp-skills.md)，再学习 [Agent Runtime](spring-ai/10-agent-runtime.md)。只有实际测试通过才勾选验证项。
+当前下一步：执行 Spring AI 所有待验证测试及 Maven verify，随后按 roadmap 学习 Spring AI Alibaba。只有实际测试通过才勾选验证项。

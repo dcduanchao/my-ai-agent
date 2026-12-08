@@ -24,4 +24,4 @@
 - 文档采用中文 Markdown，图优先 Mermaid，表格保留可复制源码；每个模块的章节放 docs/<模块名>/，代码和文档路径一一对应。
 
 ## 当前任务
-MCP / Agent Skills 源码笔记、示例及离线测试已编写，先执行 ./mvnw -pl spring-ai -am verify 并联调 MCP。下一章 Agent Runtime：使用现有 docs/spring-ai/10-agent-runtime.md，不修改框架版本。
+Spring AI 第 1～12 章学习文档已填充，第十至十二章教学代码与离线测试已编写。先执行 ./mvnw -pl spring-ai -am verify 及待验证联调，下一阶段按 roadmap 学习 Spring AI Alibaba，未获同意不调整框架版本。
