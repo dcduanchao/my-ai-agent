@@ -22,7 +22,7 @@
 - [x] Memory / Session / Context Engineering 源码笔记及离线测试代码（[章节](spring-ai/07-memory-context.md)）
 - [ ] SessionMemoryTest、LegacyMemoryTest 本地执行及 Maven verify 验证
 - [x] Embedding / Vector Store / RAG 源码笔记及离线测试代码（[章节](spring-ai/08-embedding-vector-store-rag.md)）
-- [ ] RagTest 本地执行及 Maven verify 验证
+- [x] RagTest 本地执行及 Maven verify 验证，覆盖知识库与文档组合筛选
 - [x] Ollama / Qwen3-Embedding 接入配置及可选测试代码
 - [ ] OllamaEmbeddingTest 真实本地模型验证
 - [x] RAG REST Controller 及 MVC 离线测试代码

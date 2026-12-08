@@ -1,6 +1,8 @@
 package com.dc.rag.controller;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.dc.rag.RagService;
+import com.dc.rag.RagSearchQuery;
 import java.util.List;
 import java.util.Map;
 import org.springframework.ai.chat.client.ChatClientResponse;
@@ -44,13 +46,18 @@ public class RagController {
     }
 
     @PostMapping("/search")
-    public List<DocumentResult> search(@RequestBody QueryRequest request) {
-        return service.search(requireQuery(request)).stream().map(DocumentResult::from).toList();
+    public List<DocumentResult> search(@RequestBody RagSearchQuery request) {
+        return service.search(request).stream().map(DocumentResult::from).toList();
     }
 
     @PostMapping("/basic")
     public RagResult basic(@RequestBody QueryRequest request) {
         return RagResult.from(service.basic(requireQuery(request)), QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
+    }
+
+    @PostMapping("/basic1")
+    public RagResult basic1(@RequestBody RagSearchQuery request) {
+        return RagResult.from(service.basic1(request), QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
     }
 
     @PostMapping("/modular")
@@ -84,6 +91,7 @@ public class RagController {
     public record RagResult(String content, List<DocumentResult> documents) {
         private static RagResult from(ChatClientResponse response, String contextKey) {
             ChatResponse chat = response.chatResponse();
+            System.out.println(JSONObject.toJSONString(response));
             Generation generation = chat == null ? null : chat.getResult();
             String content = generation == null ? null : generation.getOutput().getText();
             Object value = response.context().get(contextKey);

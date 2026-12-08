@@ -73,6 +73,25 @@ class RagTest {
     }
 
     @Test
+    void serviceSearchCombinesMetadataWithThresholdAndTopK() {
+        EmbeddingModel embedding = new FixtureEmbeddingModel();
+        SimpleVectorStore store = SimpleVectorStore.builder(embedding).build();
+        RagService service = new RagService(ChatClient.builder(chatModel()), embedding, store);
+        store.add(List.of(new Document("match", JVM, Map.of("knowledgeId", "java", "documentId", "gc")),
+                new Document("otherDoc", JVM, Map.of("knowledgeId", "java", "documentId", "memory")),
+                new Document("otherKb", JVM, Map.of("knowledgeId", "notes", "documentId", "gc")),
+                new Document("lowScore", WEATHER, Map.of("knowledgeId", "java", "documentId", "gc"))));
+
+        List<Document> matches = service.search(new RagSearchQuery("JVM", null, null, "java", "gc"));
+        assertEquals(List.of("match"), matches.stream().map(Document::getId).toList());
+        assertEquals(2, service.search(new RagSearchQuery("JVM", null, 0.0, "java", "gc")).size());
+        assertEquals(2, service.search(new RagSearchQuery("JVM", null, null, null, "gc")).size());
+        assertEquals(2, service.search(new RagSearchQuery("JVM", null, null, "java", null)).size());
+        assertEquals(1, service.search(new RagSearchQuery("JVM", 1, null, "java", null)).size());
+        assertEquals(3, service.search("JVM").size());
+    }
+
+    @Test
     void basicRagInjectsOnlyRetrievedKnowledge() {
         ChatModel model = chatModel();
         RagService service = service(model);
@@ -80,6 +99,26 @@ class RagTest {
         assertPrompt(model, JVM, WEATHER);
         assertTrue(response.context().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS) instanceof List<?> docs
                 && docs.size() == 1);
+    }
+
+    @Test
+    void basic1UsesSearchConditionsForPromptAndRetrievedDocuments() {
+        ChatModel model = chatModel();
+        EmbeddingModel embedding = new FixtureEmbeddingModel();
+        SimpleVectorStore store = SimpleVectorStore.builder(embedding).build();
+        RagService service = new RagService(ChatClient.builder(model), embedding, store);
+        store.add(List.of(new Document("selected", WEATHER, Map.of("knowledgeId", "java", "documentId", "gc")),
+                new Document("otherDoc", JVM, Map.of("knowledgeId", "java", "documentId", "memory")),
+                new Document("otherKb", JVM, Map.of("knowledgeId", "notes", "documentId", "gc"))));
+
+        // 匹配两个 ID 的分块与问题的相似度为 0，显式降低阈值后才会进入提示词。
+        RagSearchQuery query = new RagSearchQuery("JVM?", 2, 0.0, "java", "gc");
+        ChatClientResponse response = service.basic1(query);
+
+        assertPrompt(model, WEATHER, JVM);
+        Object retrieved = response.context().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
+        assertTrue(retrieved instanceof List<?> docs && docs.size() == 1
+                && docs.getFirst() instanceof Document document && document.getId().equals("selected"));
     }
 
     @Test

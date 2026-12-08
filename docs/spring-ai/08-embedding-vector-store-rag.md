@@ -133,8 +133,8 @@ RewriteQueryTransformer 重写问题以适应搜索系统；CompressionQueryTran
 
 ## 8.8 实战及测试
 
-- [RagService](../../spring-ai/src/main/java/com/dc/rag/RagService.java)：openai profile，显式创建 SimpleVectorStore，入库切分、检索、基础 RAG、模块化 RAG。无自动入库、无 REST 暴露、无外部数据库；调用真实服务需配置支持 embedding 的模型。
-- [RagTest](../../spring-ai/src/test/java/com/dc/rag/RagTest.java)：6 项离线测试，固定三维 EmbeddingModel（不是语义模型）、真实 SimpleVectorStore、真实两个 RAG Advisor、Mockito ChatModel。验证批量顺序、chunk metadata、检索阈值/过滤/删除、两类 Prompt 增强与检索结果、空上下文拒答指令。测试不证明真实模型会拒答或事实正确。
+- 选择 Ollama embedding 时，RagService 使用注入的 `javaVectorStore`（Qdrant）完成入库、检索和问答。[RagService](../../spring-ai/src/main/java/com/dc/rag/RagService.java)
+- 离线测试使用固定三维向量、SimpleVectorStore 和 Mockito ChatModel，覆盖分块、元数据组合筛选、阈值、条数限制、删除和两种 RAG Advisor 的提示词增强。[RagTest](../../spring-ai/src/test/java/com/dc/rag/RagTest.java)
 
 ```bash
 ./mvnw -pl spring-ai -Dtest=RagTest test
@@ -257,10 +257,17 @@ PowerShell: `$env:RUN_OLLAMA_EMBEDDING_TEST='true'` 后执行 `.\mvnw.cmd -pl sp
 - POST /api/rag/ingest：{"documents":[{"text":"JVM 垃圾回收负责回收不可达对象。","metadata":{"source":"demo"}}]}
 - POST /api/rag/search：{"query":"JVM 垃圾回收"}
 - POST /api/rag/basic：{"query":"JVM 垃圾回收"}
+- `POST /api/rag/basic1` 接受与 `/search` 相同的 JSON 请求。两者共用 `SearchRequest` 构建逻辑。`basic1` 通过 `QuestionAnswerAdvisor` 检索符合条件的分块，用它们增强提示词，返回模型回答 `content` 和本次命中的 `documents`。
 - POST /api/rag/modular：{"query":"JVM 垃圾回收"}
 
-入库返回 chunkCount 和 chunks，检索返回文档及 score，问答返回 content 与 documents（检索候选，不代表实际引用）。入库最多 50 条，每条 20000 字符，query 最多 2000 字符。空白请求返回 400。内存库重启丢失，重复入库可能产生重复记录。当前共享知识库无鉴权、租户隔离或速率控制，仅用于本地学习；不对公网开放。问答会向现有 ChatModel 发送检索正文。
+`POST /api/rag/search` 默认最多返回 3 个分块，相似度阈值为 0.7。可传 `topK`（1 至 100）和 `similarityThreshold`（0 至 1，含端点）。`knowledgeId` 和 `documentId` 对应分块 metadata 中的字符串字段，分别按值精确匹配，同时提供时取交集。文件入库流程会写入这两个字段，使用 `/api/rag/ingest` 手工入库时可在每条文档的 `metadata` 中指定。
 
-离线 MVC 测试：`./mvnw -pl spring-ai -Dtest=RagControllerTest test`，使用 Mockito RagService，不调用模型；尚未执行。
+```json
+{"query":"JVM 垃圾回收","knowledgeId":"java","documentId":"gc","topK":5,"similarityThreshold":0.8}
+```
+
+入库返回 chunkCount 和 chunks，检索返回文档及 score。问答接口返回的 `content` 是模型回答，`/basic` 的 `documents` 来自 `response.context().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS)`（键名 `qa_retrieved_documents`），其中的分块是本次提供给模型参考的检索结果。入库最多 50 条，每条 20000 字符，query 最多 2000 字符。空白请求返回 400。当前共享知识库仅用于本地学习，问答会向现有 ChatModel 发送检索正文。
+
+执行 `./mvnw -pl spring-ai -Dtest=RagControllerTest test` 可用 Mockito RagService 离线验证检索请求参数和响应。
 
 下一章：[MCP / Agent Skills](09-mcp-skills.md)。
