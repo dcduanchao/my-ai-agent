@@ -1,12 +1,10 @@
-package com.dc.mcp;
+package com.dc.mcp.server;
 
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("mcp-server")
 public class McpCalculator {
 
     @McpTool(name = "multiply", description = "Multiply two integers exactly",

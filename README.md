@@ -7,6 +7,7 @@ Java AI Agent 学习、源码分析及工程实践 Maven 多模块仓库。先�
 | Maven 模块 | 学习文档 | 状态 |
 |---|---|---|
 | [spring-ai](spring-ai/README.md) | [Spring AI](docs/spring-ai/README.md) | 当前学习 |
+| [mcp-server](mcp-server/README.md) | [第九章 MCP](docs/spring-ai/09-mcp-skills.md) | 独立服务端 |
 | [spring-ai-alibaba](spring-ai-alibaba/README.md) | [Spring AI Alibaba](docs/spring-ai-alibaba/README.md) | 已预建，待接入 |
 | [agentscope-java](agentscope-java/README.md) | [AgentScope Java](docs/agentscope-java/README.md) | 已预建，待接入 |
 | [langchain4j](langchain4j/README.md) | [LangChain4j](docs/langchain4j/README.md) | 已预建，待接入 |
@@ -18,13 +19,14 @@ Java AI Agent 学习、源码分析及工程实践 Maven 多模块仓库。先�
 
 ## 当前环境及启动
 
-JDK 21，Spring AI 模块使用 Spring Boot 4.2.0、Spring AI 2.1.0、Spring MVC、Actuator、端口 9090。其他模块暂不引入框架依赖。
+JDK 21，Spring AI 模块使用 Spring Boot 4.2.0、Spring AI 2.1.0、Spring MVC、Actuator、端口 9090。独立 mcp-server 模块使用相同版本，默认监听 127.0.0.1:9091，其他预建框架模块按学习路线接入。
 
 ```bash
 ./mvnw -v
 ./mvnw clean verify
 ./mvnw -pl spring-ai -am clean verify
 ./mvnw -pl spring-ai spring-boot:run
+./mvnw -pl mcp-server spring-boot:run
 curl http://localhost:9090/actuator/health
 ```
 

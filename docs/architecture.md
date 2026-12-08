@@ -8,6 +8,7 @@ my-ai-agent/
 ├── README.md / AGENTS.md
 ├── .mvn / mvnw / mvnw.cmd
 ├── spring-ai/
+├── mcp-server/                   # 第九章独立 MCP Server
 ├── spring-ai-alibaba/
 ├── agentscope-java/
 ├── langchain4j/
@@ -39,7 +40,10 @@ my-ai-agent/
 ```mermaid
 flowchart TD
     Root["my-ai-agent · Maven aggregator"]
+    Root --> MS["mcp-server"]
+    MS -.-> D0
     Root --> M0["spring-ai"]
+    M0 -->|MCP HTTP| MS
     M0 -.-> D0["docs/spring-ai"]
     Root --> M1["spring-ai-alibaba"]
     M1 -.-> D1["docs/spring-ai-alibaba"]
@@ -63,9 +67,9 @@ flowchart TD
 
 ```bash
 ./mvnw clean verify
-./mvnw -pl spring-ai -am clean verify
+./mvnw -pl mcp-server,spring-ai -am clean verify
 ./mvnw -pl spring-ai spring-boot:run
 ./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=openai
 ```
 
-根项目本身不可作为 Spring Boot 应用启动。预建模块不代表框架已接入；Koog 的 Kotlin 插件与依赖在学习时配置，Python LangGraph 仅作工程化目录中的对比文档。无跨框架代码依赖，避免 BOM 冲突。当前迁移尚待实际 Maven 构建验证。
+根项目本身不可作为 Spring Boot 应用启动。预建模块不代表框架已接入；Koog 的 Kotlin 插件与依赖在学习时配置，Python LangGraph 仅作工程化目录中的对比文档。无跨框架代码依赖，避免 BOM 冲突。独立 mcp-server 模块仅引入 MCP Server Starter，不依赖 spring-ai 模块，通过 9091 /mcp 与 Client 通信；共用第九章文档。拆分尚待实际 Maven 构建验证。

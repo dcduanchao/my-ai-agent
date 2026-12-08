@@ -90,14 +90,10 @@
             <artifactId>spring-ai-tika-document-reader</artifactId>
         </dependency>
 
-        <!-- MCP：独立 profile 启用，版本由 BOM 管理 -->
+        <!-- MCP Client：服务端位于独立 mcp-server 模块 -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-client</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
         </dependency>
 
         <!-- 监控 -->

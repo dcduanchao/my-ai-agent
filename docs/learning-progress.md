@@ -28,7 +28,8 @@
 - [x] RAG REST Controller 及 MVC 离线测试代码
 - [ ] RagControllerTest 执行验证
 - [x] MCP / Skills 源码笔记、示例及离线测试代码（[章节](spring-ai/09-mcp-skills.md)）
-- [ ] McpChapterTest、SkillCatalogTest、MCP 联调及 Maven verify 验证
+- [x] 第九章 MCP Server 拆分至独立 [mcp-server](../mcp-server/README.md) Maven 模块
+- [ ] McpCalculatorTest、McpChapterTest、SkillCatalogTest、MCP 联调及 Maven verify 验证
 - [x] [Agent Runtime](spring-ai/10-agent-runtime.md) 源码笔记、示例与离线测试
 - [x] [Agent Harness](spring-ai/11-agent-harness.md) 笔记、预算与观测示例及离线测试
 - [x] [Workflow / Multi-Agent](spring-ai/12-agent-workflow.md) 五类工作流及离线测试代码

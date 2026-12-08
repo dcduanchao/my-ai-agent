@@ -16,12 +16,6 @@ import static org.mockito.Mockito.*;
 
 class McpChapterTest {
     @Test
-    void calculatorAvoidsIntOverflow() {
-        assertThat(new McpCalculator().multiply(Integer.MAX_VALUE, 2))
-                .isEqualTo(4294967294L);
-    }
-
-    @Test
     void adapterUsesOriginalRemoteNameAndArguments() {
         McpSyncClient client = mock(McpSyncClient.class);
         Tool tool = mock(Tool.class);

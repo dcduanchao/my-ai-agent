@@ -63,15 +63,15 @@ Spring AI 2.1.0 还支持 2026-07-28 modern 协议：无状态、没有 initiali
 
 ## 9.4 Server 与 Client 实战
 
-POM 增加 spring-ai-starter-mcp-server-webmvc 和 spring-ai-starter-mcp-client，沿用 BOM。默认关闭，分别在两个进程启动同一模块，不创建新 Maven 模块。
+第九章服务端已拆到独立 Maven 模块 [mcp-server](../../mcp-server/README.md)，仅引入 spring-ai-starter-mcp-server-webmvc；spring-ai 模块仅保留 spring-ai-starter-mcp-client 和 Skills。两个模块独立管理 BOM，无 Java/Maven 代码依赖，通过 MCP 协议通信。Client 默认关闭，Server 模块默认启用。
 
-终端 1：只读计算器 Server，不需要调用模型；使用 mcp-server profile，并显式关闭聊天与向量模型，避免需要模型密钥。
+终端 1：启动独立 Server，入口 com.dc.mcp.server.McpServerApplication，工具 com.dc.mcp.server.McpCalculator。无需 profile、模型密钥、Ollama 或 Qdrant。
 
 ```bash
-./mvnw -pl spring-ai spring-boot:run -Dspring-boot.run.profiles=mcp-server -Dspring-boot.run.arguments="--spring.ai.model.chat=none --spring.ai.model.embedding=none"
+./mvnw -pl mcp-server spring-boot:run
 ```
 
-端口 9091，绑定 loopback，MCP 路径 /mcp。McpCalculator 使用 @McpTool 与 @McpToolParam 自动生成 schema；关闭 ToolCallback converter，避免意外发布其他章节的工具。readOnlyHint 仅为提示而非权限控制。
+配置位于 mcp-server/src/main/resources/application.properties。端口 9091，绑定 loopback，MCP 路径 /mcp。McpCalculator 使用 @McpTool 与 @McpToolParam 自动生成 schema；关闭 ToolCallback converter，避免意外发布其他章节的工具。readOnlyHint 仅为提示而非权限控制。
 
 终端 2：使用原有 OpenAI 配置及 mcp-client profile。
 
@@ -131,11 +131,12 @@ flowchart TD
 ## 9.7 测试
 
 ```bash
+./mvnw -pl mcp-server -Dtest=McpCalculatorTest test
 ./mvnw -pl spring-ai -Dtest=McpChapterTest,SkillCatalogTest test
-./mvnw -pl spring-ai -am verify
+./mvnw -pl mcp-server,spring-ai -am verify
 ```
 
-离线测试：整数乘法、真实 Spring AI adapter + mock SDK client 验证原名及参数、Skill 白名单加载与路径拒绝。无收费模型、无网络请求。当前环境无 Maven，GitHub DNS 不通，未运行测试；真实 HTTP 初始化/发现/调用与 LLM 选工具也待本地验证。不要将这些标记为通过。
+离线测试：服务端 McpCalculatorTest 验证整数乘法及溢出，客户端 McpChapterTest 验证真实 Spring AI adapter + mock SDK client 验证原名及参数、Skill 白名单加载与路径拒绝。无收费模型、无网络请求。当前环境无 Maven，GitHub DNS 不通，未运行测试；真实 HTTP 初始化/发现/调用与 LLM 选工具也待本地验证。不要将这些标记为通过。
 
 ## 9.8 安全
 
