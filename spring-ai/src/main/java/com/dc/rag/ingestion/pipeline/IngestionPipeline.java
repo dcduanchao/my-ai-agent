@@ -6,6 +6,7 @@ import com.dc.rag.ingestion.processor.DocumentProcessor;
 import com.dc.rag.ingestion.splitter.DocumentSplitter;
 import com.dc.rag.ingestion.metadata.MetadataEnricher;
 import com.dc.rag.ingestion.writer.VectorWriter;
+import org.springframework.ai.document.Document;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -32,12 +33,16 @@ public class IngestionPipeline {
 
     public int execute(Resource resource, IngestionContext context, Consumer<IngestionStatus> stage) {
         stage.accept(IngestionStatus.PARSING);
-        var documents = readers.create(resource, context.fileName()).get();
+        List<Document> documents = readers.create(resource, context.fileName()).get();
         stage.accept(IngestionStatus.PROCESSING);
-        for (var processor : processors) documents = processor.process(documents, context);
+        for (DocumentProcessor processor : processors) {
+            documents = processor.process(documents, context);
+        }
         stage.accept(IngestionStatus.SPLITTING);
-        var chunks = enricher.enrich(splitter.split(documents, context), context);
-        if (chunks.isEmpty()) throw new IllegalArgumentException("没有可入库文本");
+        List<Document> chunks = enricher.enrich(splitter.split(documents, context), context);
+        if (chunks.isEmpty()) {
+            throw new IllegalArgumentException("没有可入库文本");
+        }
         stage.accept(IngestionStatus.INDEXING);
         writer.write(chunks, context);
         return chunks.size();

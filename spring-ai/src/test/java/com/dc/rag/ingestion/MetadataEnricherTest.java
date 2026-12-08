@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class MetadataEnricherTest {
     @Test
     void stableIdsAndMetadata() {
-        var context = new IngestionContext("kb1", "doc1", "java_docs", "a.txt", 512, 32);
-        var chunks = List.of(new Document("JVM GC", Map.of("page", 1)));
-        var enricher = new MetadataEnricher();
-        var first = enricher.enrich(chunks, context).getFirst();
-        var second = enricher.enrich(chunks, context).getFirst();
+        IngestionContext context = new IngestionContext("kb1", "doc1", "java_docs", "a.txt", 512, 32);
+        List<Document> chunks = List.of(new Document("JVM GC", Map.of("page", 1)));
+        MetadataEnricher enricher = new MetadataEnricher();
+        Document first = enricher.enrich(chunks, context).getFirst();
+        Document second = enricher.enrich(chunks, context).getFirst();
         assertEquals(first.getId(), second.getId());
         assertEquals("kb1", first.getMetadata().get("knowledgeId"));
         assertEquals(1, first.getMetadata().get("page"));

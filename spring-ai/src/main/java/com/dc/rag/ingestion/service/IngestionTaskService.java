@@ -48,7 +48,7 @@ public class IngestionTaskService {
         try {
             executor.execute(() -> {
                 try {
-                    var resource = new ByteArrayResource(bytes) {
+                    ByteArrayResource resource = new ByteArrayResource(bytes) {
                         @Override public String getFilename() { return context.fileName(); }
                     };
                     int count = pipeline.execute(resource, context, stage -> update(id, stage, 0, null));

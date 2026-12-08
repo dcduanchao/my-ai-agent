@@ -39,7 +39,7 @@ public class IngestionController {
         try {
             String name = Objects.requireNonNullElse(file.getOriginalFilename(), "unknown").replace('\\', '/');
             name = name.substring(name.lastIndexOf('/') + 1);
-            var context = new IngestionContext(knowledgeId, documentId, collection, name, chunkSize, overlap);
+            IngestionContext context = new IngestionContext(knowledgeId, documentId, collection, name, chunkSize, overlap);
             return Map.of("taskId", tasks.submit(file.getBytes(), context));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -50,7 +50,7 @@ public class IngestionController {
 
     @GetMapping("/tasks/{id}")
     public IngestionResult task(@PathVariable("id") UUID id) {
-        var result = tasks.get(id);
+        IngestionResult result = tasks.get(id);
         if (result == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return result;
     }

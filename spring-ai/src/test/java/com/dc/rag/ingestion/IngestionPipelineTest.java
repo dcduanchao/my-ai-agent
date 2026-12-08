@@ -17,15 +17,15 @@ import static org.mockito.Mockito.*;
 class IngestionPipelineTest {
     @Test
     void textFileFlowsThroughPipeline() {
-        var writer = mock(VectorWriter.class);
-        var pipeline = new IngestionPipeline(new ReaderFactory(), List.of(new TextCleanProcessor()),
+        VectorWriter writer = mock(VectorWriter.class);
+        IngestionPipeline pipeline = new IngestionPipeline(new ReaderFactory(), List.of(new TextCleanProcessor()),
                 new TokenSplitter(), new MetadataEnricher(), writer);
-        var context = new IngestionContext("kb", "doc", "java_docs", "demo.txt", 64, 8);
-        var resource = new ByteArrayResource("JVM garbage collection. ".repeat(100)
+        IngestionContext context = new IngestionContext("kb", "doc", "java_docs", "demo.txt", 64, 8);
+        ByteArrayResource resource = new ByteArrayResource("JVM garbage collection. ".repeat(100)
                 .getBytes(StandardCharsets.UTF_8)) {
             @Override public String getFilename() { return "demo.txt"; }
         };
-        var stages = new ArrayList<IngestionStatus>();
+        List<IngestionStatus> stages = new ArrayList<IngestionStatus>();
         assertTrue(pipeline.execute(resource, context, stages::add) > 1);
         assertEquals(List.of(IngestionStatus.PARSING, IngestionStatus.PROCESSING,
                 IngestionStatus.SPLITTING, IngestionStatus.INDEXING), stages);

@@ -110,7 +110,7 @@ class RagTest {
     }
 
     private static RagService service(ChatModel model) {
-        var embedding = new FixtureEmbeddingModel();
+        EmbeddingModel embedding = new FixtureEmbeddingModel();
         RagService service = new RagService(ChatClient.builder(model), embedding,
                 SimpleVectorStore.builder(embedding).build());
         service.ingest(List.of(new Document(JVM), new Document(WEATHER)));
