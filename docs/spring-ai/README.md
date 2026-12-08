@@ -10,10 +10,12 @@
 - [x] [06-tool-calling](06-tool-calling.md)
 - [x] [07-memory-context](07-memory-context.md)
 - [x] [08-embedding-vector-store-rag](08-embedding-vector-store-rag.md)
-- [ ] [09-mcp-skills](09-mcp-skills.md)
+- [x] [09-mcp-skills](09-mcp-skills.md)
 - [ ] [10-agent-runtime](10-agent-runtime.md)
 - [ ] [11-agent-harness](11-agent-harness.md)
 - [ ] [12-agent-workflow](12-agent-workflow.md)
 - [Spring Boot 新版项目区别](新版项目区别.md)
  
 第五章已有 Maven 验证通过记录；第六至八章代码及笔记已编写，Maven 验证待执行。
+
+第九章源码笔记、示例及离线测试代码已编写，测试与协议联调待执行。

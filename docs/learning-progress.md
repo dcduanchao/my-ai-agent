@@ -27,10 +27,11 @@
 - [ ] OllamaEmbeddingTest 真实本地模型验证
 - [x] RAG REST Controller 及 MVC 离线测试代码
 - [ ] RagControllerTest 执行验证
-- [ ] MCP / Skills
+- [x] MCP / Skills 源码笔记、示例及离线测试代码（[章节](spring-ai/09-mcp-skills.md)）
+- [ ] McpChapterTest、SkillCatalogTest、MCP 联调及 Maven verify 验证
 - [ ] Agent / Harness
 - [ ] Workflow / Multi-Agent
 - [ ] Spring AI Alibaba 对比
 - [ ] 企业级工程化
 
-当前下一步：验证第六至八章示例，继续 [MCP / Agent Skills](spring-ai/09-mcp-skills.md)。只有实际测试通过才勾选验证项。
+当前下一步：验证第六至八章示例，验证 [MCP / Agent Skills](spring-ai/09-mcp-skills.md)，再学习 [Agent Runtime](spring-ai/10-agent-runtime.md)。只有实际测试通过才勾选验证项。

@@ -35,3 +35,5 @@ OPENAI_API_KEY=你的密钥
 
 RAG REST：`/api/rag/ingest`、`/search`、`/basic`、`/modular`（均为 POST，路径前缀 `/api/rag`）。见第八章 8.12，MVC 测试待执行。
 启动时默认加载 `openai` 和 `ollama-embedding` 两个 profile。OpenAI 负责聊天，Ollama 负责向量化。使用第八章的 0.6b 模型示例时，将 `OLLAMA_EMBEDDING_MODEL` 设为已下载的 `qwen3-embedding:0.6b`。真实模型测试通过 `RUN_OLLAMA_EMBEDDING_TEST=true` 单独启用。详见第八章 8.11。
+
+第九章：[MCP / Agent Skills](../docs/spring-ai/09-mcp-skills.md)，代码 com.dc.mcp、com.dc.skills。默认关闭 MCP，使用 mcp-server 或 openai,mcp-client profile 分进程启动。离线测试 `./mvnw -pl spring-ai -Dtest=McpChapterTest,SkillCatalogTest test`（待执行）。
