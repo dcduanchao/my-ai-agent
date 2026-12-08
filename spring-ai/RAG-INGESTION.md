@@ -29,3 +29,13 @@ mvn -f spring-ai/pom.xml -Dtest=MetadataEnricherTest,IngestionPipelineTest,RagTe
 ```
 
 从仓库根目录执行。需要 JDK 21 和项目指定 BOM。
+
+## 模拟数据（每个 Collection 100 条）
+
+启动本地 Ollama、Qdrant 并准备 openai profile 所需配置，然后从仓库根目录显式运行：
+
+```bash
+RUN_QDRANT_MOCK_DATA=true mvn -f spring-ai/pom.xml -Dtest=QdrantMockDataTest test
+```
+
+分别写入 java_docs（mock-java）、product_docs（mock-product）、company_docs（mock-company），每个 100 条，共 300 条。复用现有 EmbeddingModel、VectorStoreRouter 和 MetadataEnricher；每条文本为一个预切分 chunk，每批 10 条。稳定 UUID 保证重复执行覆盖这批模拟数据，不清除已有业务数据。默认不执行，不在应用启动时插入。模拟产品和制度内容不代表真实产品或企业政策。
