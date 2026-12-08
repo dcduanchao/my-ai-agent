@@ -12,20 +12,28 @@ import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.SyncTaskExecutor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 @Service
-@Profile("openai")
 @ConditionalOnProperty(name = "spring.ai.model.embedding", havingValue = "ollama")
 public class RagService {
-    private final SimpleVectorStore store;
+    //本地
+    private final VectorStore store;
     private final ChatClient client;
+//    public RagService(ChatClient.Builder builder,@Qualifier("ollamaEmbeddingModel") EmbeddingModel embeddingModel) {
+//        this.store = SimpleVectorStore.builder(embeddingModel).build();
+//        this.client = builder.build();
+//    }
 
-    public RagService(ChatClient.Builder builder, EmbeddingModel embeddingModel) {
-        this.store = SimpleVectorStore.builder(embeddingModel).build();
+        public RagService(ChatClient.Builder builder,
+                          @Qualifier("ollamaEmbeddingModel") EmbeddingModel embeddingModel
+                , @Qualifier("javaVectorStore")  VectorStore vectorStore) {
+        this.store = vectorStore;
         this.client = builder.build();
     }
 
@@ -45,17 +53,23 @@ public class RagService {
     }
 
     public ChatClientResponse basic(String question) {
-        return client.prompt().user(question).advisors(QuestionAnswerAdvisor.builder(store)
+        return client.prompt().user(question).advisors(
+                QuestionAnswerAdvisor.builder(store)
                 .searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.7).build())
-                .build()).call().chatClientResponse();
+                .build())
+                .call().chatClientResponse();
     }
 
     public ChatClientResponse modular(String question) {
         // 单查询学习示例使用同步 executor，避免为每次请求创建线程池。
-        return client.prompt().user(question).advisors(RetrievalAugmentationAdvisor.builder()
+        return client.prompt().user(question).advisors(
+                RetrievalAugmentationAdvisor.builder()
                 .documentRetriever(VectorStoreDocumentRetriever.builder().vectorStore(store)
-                        .topK(3).similarityThreshold(0.7).build())
+                        .topK(3)
+                        .similarityThreshold(0.7)
+                        .build())
                 .queryAugmenter(ContextualQueryAugmenter.builder().allowEmptyContext(false).build())
-                .taskExecutor(new SyncTaskExecutor()).build()).call().chatClientResponse();
+                .taskExecutor(new SyncTaskExecutor())
+                        .build()).call().chatClientResponse();
     }
 }

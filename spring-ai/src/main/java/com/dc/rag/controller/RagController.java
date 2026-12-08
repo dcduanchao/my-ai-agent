@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@Profile("openai")
 @ConditionalOnProperty(name = "spring.ai.model.embedding", havingValue = "ollama")
 @RequestMapping("/api/rag")
 public class RagController {
